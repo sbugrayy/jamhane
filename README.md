@@ -2,7 +2,21 @@
 
 Balıkesir Üniversitesi Oyun Geliştirme Kampı ve Game Jam yönetim platformu. Başvurudan arşive kadar bütün süreç tek uygulamada: başvuru, seçim, kabul, eğitim kampı, yoklama, eğitmen hakedişi, yaratıcı girdiler, takım oluşturma, jam, teslim, jüri, halk oylaması, sertifika, bütçe ve arşiv.
 
+**Canlı demo:** https://157-173-119-163.sslip.io (demo hesapları aşağıda, veriler sentetik)
+
+![JAMHANE ana sayfası: etkinlik kartları ve alttaki voksel hayvan bahçesi](docs/img/ana-sayfa.png)
+
 Tasarım konsepti **"level tasarım defteri"**: zemin milimetrik kâğıt, etkinliğin yaşam döngüsü bir oyun *bölüm haritası* olarak çiziliyor. Geri sayım ve skorlar piksel HUD fontunda gösteriliyor. Her etkinliğin kendi renkleri, yazı tipi, deseni ve ana sayfa düzeni var. Tema sürümleri korunuyor.
+
+| Etkinlik sayfası | Arcade kabini oynatıcısı | Arşiv |
+|---|---|---|
+| ![Bölüm haritası, geri sayım ve yarışma teması](docs/img/etkinlik.png) | ![Teslim edilen HTML5 oyunun kabin içinde oynatılması](docs/img/oyun-kabini.png) | ![Tamamlanmış etkinliğin sonuçları ve takımları](docs/img/arsiv.png) |
+
+**Öne çıkanlar**
+- **Bölüm haritası:** başvurudan arşive altı aşama, etkinliğin o anki konumu ve sonraki teslim tarihine geri sayım.
+- **Arcade kabini:** teslim edilen HTML5 oyunlar ayrı origin'deki sandbox iframe'de, jeton ekranı, duraklatma, tam ekran ve skor köprüsüyle (`postMessage`) oynanıyor.
+- **Voksel bahçe:** sayfanın altında iple oynayan kediler, top kovalayan köpek ve uyuyan hayvanlar; canvas ile çiziliyor, ekran boyuna uyuyor, hareket azaltma tercihine uyuyor.
+- **Sayfa geçişleri:** View Transitions API ile iris kapanış/açılış animasyonu; desteklemeyen tarayıcılarda normal gezinme.
 
 ## Hızlı başlangıç
 
@@ -33,13 +47,30 @@ Demo hesaplarının hepsinin parolası `Jamhane2026!` (yalnızca sentetik seed v
 
 | Değişken | Açıklama |
 |---|---|
-| `NODE_ENV=production` | HTTPS yönlendirmesi, HSTS, `__Host-` çerez öneki, `Secure` çerez |
+| `NODE_ENV=production` | `APP_SECRET` zorunlu olur, ters vekil (`trust proxy`) ve statik dosya önbelleği açılır |
 | `APP_SECRET` | Üretimde **zorunlu**: QR imzası ve flash çerezi HMAC anahtarı |
-| `BASE_URL`, `GAMES_ORIGIN` | Ana uygulama ve oyun sandbox'ı origin'leri (üretimde farklı alan adları olmalı, ör. `games.jamhane.app`) |
+| `BASE_URL`, `GAMES_ORIGIN` | Ana uygulama ve oyun sandbox'ı origin'leri (üretimde farklı alan adları olmalı, ör. `games.jamhane.app`). `BASE_URL` `https://` ile başlıyorsa HTTPS yönlendirmesi, HSTS, `__Host-` çerez öneki ve `Secure` çerez devreye girer |
 | `DB_PATH`, `UPLOAD_DIR` | Veritabanı ve dosya depolama yolu |
 | `ALLOWED_EMAIL_DOMAINS` | Başvuruya izin verilen e-posta alan adları (varsayılan `ogr.balikesir.edu.tr`) |
 | `MAIL_MODE` | `console` (data/mail.log'a yazar) veya `fail` (hata simülasyonu) |
 | `GITHUB_TOKEN` | İsteğe bağlı, GitHub API hız sınırını artırır |
+
+## Sunucuya dağıtım (Docker)
+
+Canlı demo bir VPS'te Docker Compose ile çalışıyor: `app` konteyneri iki origin'i (4000 ve 4001) sunuyor, önündeki **Caddy** HTTPS'i sonlandırıyor ve Let's Encrypt sertifikasını kendisi alıp yeniliyor. Alan adı gerekmiyor; [sslip.io](https://sslip.io) IP adresini alan adına çeviriyor (`157-173-119-163.sslip.io` ve oyunlar için `oyun.157-173-119-163.sslip.io`).
+
+Sunucuda Docker ve depoya okuma erişimi (ör. deploy key) yeterli:
+
+```bash
+git clone git@github.com:sbugrayy/Game_Jam_Donem_Projesi.git ~/jamhane
+cd ~/jamhane && ./deploy/deploy.sh
+```
+
+`deploy/deploy.sh` her çalıştığında son kodu çeker, imajı derler ve konteynerleri yeniden başlatır. İlk çalıştırmada `.env.example`'dan `.env` oluşturur ve rastgele bir `APP_SECRET` üretir. Güncellemek için aynı komutu yeniden çalıştırmak yeterli.
+
+- **Veri:** veritabanı ve yüklenen dosyalar `jamhane-data` ve `jamhane-storage` Docker volume'lerinde; konteyner yenilense de kalıcı. Demo verisi yalnızca veritabanı yokken (`DEMO_SEED=1`) yükleniyor.
+- **80 portu doluysa** (ör. sunucuda nginx varsa): sertifika 443 üzerinden (TLS-ALPN-01) alındığı için sorun olmuyor. `deploy.sh` bunu algılayıp Caddy'nin HTTP girişini `127.0.0.1:8088`'e bağlıyor. `http://` isteklerini HTTPS'e yönlendirmek için `deploy/nginx-jamhane.conf` nginx'e eklenebilir.
+- **Durum ve loglar:** `docker compose ps`, `docker compose logs -f app caddy`. Sağlık kontrolü `/saglik` uç noktasından yapılıyor.
 
 ## Mimari
 
@@ -149,6 +180,14 @@ sqlite3 data/jamhane.db ".backup 'yedek/jamhane-$(Get-Date -f yyyyMMdd).db'"
 ```
 
 `storage/` klasörü (transkriptler, medya, oyunlar) ayrıca yedeklenmeli. Geri yüklemek için uygulamayı durdurup `.db` dosyasını ve `storage/` klasörünü yerine koymak yeterli.
+
+Docker dağıtımında veriler volume'lerde durduğu için yedek konteyner içinden alınıyor (`node:sqlite`'ın `VACUUM INTO` komutu çalışan veritabanının tutarlı bir kopyasını çıkarır):
+
+```bash
+docker compose exec app node -e "require('fs').rmSync('/app/data/yedek.db',{force:true}); new (require('node:sqlite').DatabaseSync)('/app/data/jamhane.db').exec(\"VACUUM INTO '/app/data/yedek.db'\")"
+docker compose cp app:/app/data/yedek.db ./jamhane-$(date +%Y%m%d).db
+docker compose cp app:/app/storage ./storage-$(date +%Y%m%d)
+```
 
 ## Bilinen sınırlılıklar
 
