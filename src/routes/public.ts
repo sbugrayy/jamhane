@@ -33,7 +33,7 @@ pub.get('/', (req, res) => {
   page(req, res, 'Etkinlikler', html`
   <section class="hero">
     <div class="hero-copy">
-      <h1 class="hero-title"><span>Kamp.</span><span>Takım.</span><span>48 saat.</span><span>Bir oyun.</span></h1>
+      <h1 class="hero-title"><span>Kamp.</span><span>Takım.</span><span>Tek tema.</span><span>Bir oyun.</span></h1>
       <p class="lede">Balıkesir Üniversitesi öğrencileri için oyun geliştirme kampı ve game jam. Başvur, eğitimlere katıl, takımınla bir oyun çıkar, jüriye sun.</p>
     </div>
     <aside class="hero-hud" aria-label="Platform istatistikleri">

@@ -31,10 +31,12 @@ services:
     environment:
       APP_DOMAIN: ${APP_DOMAIN}
       GAMES_DOMAIN: ${GAMES_DOMAIN}
+    # HTTP_BIND: 80 portunu sunucuda başka bir servis (ör. nginx) kullanıyorsa 127.0.0.1:8088 gibi
+    # yalnızca içeriden erişilen bir adrese bağlanır. Sertifika 443 üzerinden (TLS-ALPN) alınmaya devam eder.
     ports:
-      - "${HTTP_PORT:-80}:80"
-      - "${HTTPS_PORT:-443}:443"
-      - "${HTTPS_PORT:-443}:443/udp"
+      - "${HTTP_BIND:-80}:80"
+      - "${HTTPS_BIND:-443}:443"
+      - "${HTTPS_BIND:-443}:443/udp"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
