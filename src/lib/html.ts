@@ -141,10 +141,12 @@ export function layout(ctx: LayoutCtx, body: Safe): string {
 </header>
 ${ctx.flash ? html`<div class="flash flash-${ctx.flash.kind}" role="status">${ctx.flash.msg}</div>` : ''}
 <main id="main" tabindex="-1">${body}</main>
+<div class="bahce" aria-hidden="true"><canvas data-bahce></canvas></div>
 <footer class="foot">
   <span>JAMHANE, Balıkesir Üniversitesi oyun geliştirme kampı ve game jam platformu</span>
 </footer>
 <script src="/static/app.js" defer></script>
+<script src="/static/bahce.js" defer></script>
 </body></html>`.s;
 }
 
