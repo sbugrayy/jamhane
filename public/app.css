@@ -419,22 +419,90 @@ td details form { margin-top: .5rem; display: grid; gap: .4rem; min-width: 210px
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media print { .topbar, .foot, .org-side, form, .btn { display: none !important; } body { background: #fff; } }
 
-/* ---------- Sayfa geçişleri: oyunlardaki "iris" geçişi ----------
-   Yeni sayfa, tıklanan noktadan basamaklı (piksel hissi veren) bir daireyle açılır.
-   Üst çubuk ve alttaki bahçe geçiş boyunca yerinde kalır. Desteklemeyen tarayıcı normal gezinir. */
+/* ---------- Sayfa geçişleri: "sahne değişimi" ----------
+   Eski sayfa bir kart gibi küçülüp derinliğe çekilir, yeni sayfa kenardan açılarak gelir; arada kalan boşlukta
+   önceki sayfanın renginde piksel ızgara görünür. Ortak öğeler (etkinlik adı, bölüm haritası, oyun adı) bir
+   sayfadan diğerine uçarak yer değiştirir. Geri gidişte yön tersine döner. Üst çubuk ve bahçe yerinde kalır. */
 @view-transition { navigation: auto; }
 .topbar { view-transition-name: topbar; }
 .bahce { view-transition-name: bahce; }
 ::view-transition-group(topbar), ::view-transition-group(bahce) { animation-duration: 0s; }
-::view-transition-old(root) { animation: vt-out .42s ease-in both; }
-::view-transition-new(root) { animation: vt-iris .5s steps(9, end) both; }
-@keyframes vt-out { to { filter: brightness(.55) saturate(.7); transform: scale(.985); } }
-@keyframes vt-iris {
-  from { clip-path: circle(0 at var(--vt-x, 50vw) var(--vt-y, 40vh)); }
-  to { clip-path: circle(150vmax at var(--vt-x, 50vw) var(--vt-y, 40vh)); }
+::view-transition-group(*) { animation-duration: .64s; animation-timing-function: cubic-bezier(.65, 0, .15, 1); }
+::view-transition-image-pair(root) {
+  background: radial-gradient(rgba(255,255,255,.22) 1.6px, transparent 2px) 0 0 / 22px 22px, var(--vt-color, #6c3cf0);
 }
+::view-transition-old(root) { animation: vt-cik .58s cubic-bezier(.7, 0, .3, 1) both; transform-origin: 20% 50%; }
+::view-transition-new(root) { animation: vt-gir .68s cubic-bezier(.75, 0, .15, 1) both; }
+html:active-view-transition-type(geri)::view-transition-old(root) { animation-name: vt-cik-geri; transform-origin: 80% 50%; }
+html:active-view-transition-type(geri)::view-transition-new(root) { animation-name: vt-gir-geri; }
+@keyframes vt-cik { to { transform: perspective(1600px) translateX(-12%) rotateY(16deg) scale(.84); clip-path: inset(4% round 32px); opacity: .25; filter: saturate(.5) blur(1px); } }
+@keyframes vt-gir { from { clip-path: inset(0 0 0 100% round 48px); transform: translateX(10%); } 70% { clip-path: inset(0 round 24px); } to { clip-path: inset(0 round 0); transform: none; } }
+@keyframes vt-cik-geri { to { transform: perspective(1600px) translateX(12%) rotateY(-16deg) scale(.84); clip-path: inset(4% round 32px); opacity: .25; filter: saturate(.5) blur(1px); } }
+@keyframes vt-gir-geri { from { clip-path: inset(0 100% 0 0 round 48px); transform: translateX(-10%); } 70% { clip-path: inset(0 round 24px); } to { clip-path: inset(0 round 0); transform: none; } }
+/* Uçan ortak öğeler sayfa geçişinin üstünde, hafif bir sıçramayla yerine oturur. */
+::view-transition-old(*):only-child, ::view-transition-new(*):only-child { animation-duration: .3s; }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
+}
+
+/* ---------- Sayfa açılışı ve etkileşim animasyonları ----------
+   Hepsi yalnızca süsleme: içerik animasyon olmadan da görünür; hareket azaltma tercihinde kapanır (yukarıdaki genel kural). */
+@keyframes jh-drop { from { translate: 0 -.6em; scale: 1 1.25; opacity: 0; } 55% { translate: 0 .06em; scale: 1.06 .9; opacity: 1; } 80% { scale: .98 1.03; } to { translate: none; scale: none; } }
+@keyframes jh-rise { from { translate: 0 18px; opacity: 0; } to { translate: none; opacity: 1; } }
+@keyframes jh-pop { from { scale: 0; } 60% { scale: 1.18; } to { scale: 1; } }
+@keyframes jh-pulse { 0%, 100% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--brand) 25%, transparent), 0 5px 0 var(--ink); } 50% { box-shadow: 0 0 0 13px color-mix(in oklab, var(--brand) 6%, transparent), 0 5px 0 var(--ink); } }
+@keyframes jh-fill { from { scale: 0 1; } }
+@keyframes jh-shine { from { translate: -120% 0; } to { translate: 220% 0; } }
+@keyframes jh-unseal { 0% { clip-path: inset(0 100% 0 0 round 14px); } 100% { clip-path: inset(0 round 14px); } }
+@keyframes jh-flash { from { translate: 0 -14px; scale: .96; opacity: 0; } 60% { translate: 0 3px; } to { translate: none; scale: none; opacity: 1; } }
+@keyframes jh-timer { from { scale: 1 1; } to { scale: 0 1; } }
+@keyframes jh-tick { 0% { translate: 0 -3px; color: #fff; } 100% { translate: none; } }
+@keyframes jh-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+
+/* Ana sayfa başlığı: kelimeler sırayla düşüp yaylanarak oturur */
+.hero-title span { animation: jh-drop .7s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 50% 100%; }
+.hero-title span:nth-child(2) { animation-delay: .09s; } .hero-title span:nth-child(3) { animation-delay: .18s; } .hero-title span:nth-child(4) { animation-delay: .27s; }
+.hero .lede, .hero-hud > div { animation: jh-rise .6s .35s cubic-bezier(.2, .8, .2, 1) both; }
+.hero-hud > div:nth-child(2) { animation-delay: .43s; } .hero-hud > div:nth-child(3) { animation-delay: .51s; }
+.logo-cart { animation: jh-float 3.2s ease-in-out infinite; }
+
+/* Bölüm haritası: düğümler sırayla belirir, şu anki bölüm nabız gibi atar */
+.lvl .lvl-node { animation: jh-pop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+.lvl:nth-child(2) .lvl-node { animation-delay: .06s; } .lvl:nth-child(3) .lvl-node { animation-delay: .12s; } .lvl:nth-child(4) .lvl-node { animation-delay: .18s; }
+.lvl:nth-child(5) .lvl-node { animation-delay: .24s; } .lvl:nth-child(6) .lvl-node { animation-delay: .3s; }
+.ev-hero + .levelmap .lvl.current .lvl-node, main > .levelmap .lvl.current .lvl-node { animation: jh-pop .45s .18s cubic-bezier(.3, 1.6, .5, 1) both, jh-pulse 2.2s .7s ease-in-out infinite; }
+
+/* Kartuşlar: imleci izleyen 3B eğim (app.js --rx/--ry verir), üzerine gelince parlama */
+.cart { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px)); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.cart:hover { --lift: -4px; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift)); }
+.cart::after { content: ''; position: absolute; inset: -20% auto -20% 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); translate: -120% 0; pointer-events: none; }
+.cart:hover::after { animation: jh-shine .8s ease-out; }
+.game-card { transition: translate .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s, border-color .2s; position: relative; overflow: hidden; }
+.game-card:hover { translate: 0 -4px; box-shadow: 0 10px 0 -3px var(--team, var(--brand)); }
+.game-card::after { content: ''; position: absolute; inset: -20% auto -20% 0; width: 35%; background: linear-gradient(100deg, transparent, color-mix(in oklab, var(--team, var(--brand)) 30%, transparent), transparent); translate: -120% 0; pointer-events: none; }
+.game-card:hover::after { animation: jh-shine .7s ease-out; }
+
+/* Butonlar: üstüne gelince hafif kalkar; tıklamada app.js piksel parçacıkları saçar */
+.btn { transition: translate .15s, box-shadow .15s, filter .15s; }
+.btn:hover:not([disabled]) { translate: 0 -2px; }
+.btn:active:not([disabled]) { translate: none; }
+.pixburst { position: fixed; z-index: 9999; pointer-events: none; width: 7px; height: 7px; background: var(--c); box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+
+/* Göstergeler, tema kartı, bildirim */
+.meter-bar span { animation: jh-fill 1s .2s cubic-bezier(.2, .8, .2, 1) both; transform-origin: left; }
+.theme-reveal.open { animation: jh-unseal .7s .25s cubic-bezier(.7, 0, .2, 1) both; }
+.theme-reveal.open strong { animation: jh-drop .7s .7s cubic-bezier(.3, 1.4, .5, 1) both; }
+.cd-val.tick { animation: jh-tick .35s ease-out; }
+.flash { animation: jh-flash .5s cubic-bezier(.3, 1.4, .5, 1) both; position: relative; overflow: hidden; }
+.flash.closing { transition: opacity .3s, translate .3s; opacity: 0; translate: 0 -10px; }
+.flash[data-timer]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ink); opacity: .35; transform-origin: left; animation: jh-timer var(--t, 6s) linear both; }
+.flash[data-timer]:hover::after { animation-play-state: paused; }
+
+/* Kaydırınca beliren içerik (yalnızca kaydırmaya bağlı animasyonu destekleyen tarayıcılarda) */
+@supports (animation-timeline: view()) {
+  main .panel, main .game-card, main .hud-row > div, main .ranklist li, main .members li, main .carts .cart, main .schedule li {
+    animation: jh-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%;
+  }
 }
 
 /* ---------- Bahçe: sayfanın altında oynayan voksel hayvanlar (public/bahce.js) ---------- */
@@ -444,3 +512,55 @@ td details form { margin-top: .5rem; display: grid; gap: .4rem; min-width: 210px
 .bahce + .foot { margin-top: 0; }
 .bigscreen .bahce, body.theater .bahce { display: none; }
 @media print { .bahce { display: none !important; } }
+
+/* ---------- Oyun galerisi ---------- */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.2rem; }
+.game-tile { position: relative; display: flex; flex-direction: column; gap: .2rem; padding: .7rem .7rem 1rem; text-decoration: none; color: var(--ink); background: var(--card);
+  border: 3px solid var(--ink); border-radius: 16px; transition: translate .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s; }
+.game-tile:hover { translate: 0 -5px; box-shadow: 0 10px 0 -2px var(--team, var(--brand)); color: var(--ink); }
+.game-tile b { font-family: var(--fd); font-size: 1.2rem; line-height: 1.15; margin-top: .55rem; }
+.game-tile > span:not(.tile-screen):not(.tile-stats), .game-tile small { color: var(--ink-2); }
+.tile-screen { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; border: 2px solid var(--ink);
+  background: radial-gradient(circle at 50% 45%, color-mix(in oklab, var(--team, var(--brand)) 55%, #0b0d1e), #0b0d1e 75%); }
+.tile-screen::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 2px, transparent 2px 4px); pointer-events: none; }
+.tile-glyph { font-family: var(--fp); font-size: 3.4rem; color: #fff; text-shadow: 4px 4px 0 var(--team, var(--brand)); transition: scale .3s cubic-bezier(.3, 1.6, .5, 1); }
+.game-tile:hover .tile-glyph { scale: 1.2; }
+.tile-play { position: absolute; bottom: .5rem; right: .5rem; font-family: var(--fp); font-size: .75rem; color: #1b1f3b; background: var(--accent); padding: .2rem .45rem; border-radius: 4px;
+  opacity: 0; translate: 0 6px; transition: opacity .2s, translate .2s; }
+.game-tile:hover .tile-play, .game-tile:focus-visible .tile-play { opacity: 1; translate: none; }
+.tile-stats { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .3rem; }
+.tile-stats span { font-family: var(--fp); font-size: .72rem; padding: .15rem .4rem; border-radius: 4px; background: color-mix(in oklab, var(--team, var(--brand)) 16%, transparent); }
+
+/* ---------- Skor tablosu (oyun sayfası) ---------- */
+.leaderboard { list-style: none; margin: 0 0 .6rem; padding: 0; }
+.leaderboard li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: .6rem; align-items: baseline; padding: .4rem .5rem; border-radius: 6px; }
+.leaderboard li:nth-child(odd) { background: color-mix(in oklab, var(--ink) 5%, transparent); }
+.leaderboard .pix { font-family: var(--fp); color: var(--brand); }
+.leaderboard li:nth-child(1) .pix { color: #d49a00; } .leaderboard li:nth-child(2) .pix { color: #8a93b5; } .leaderboard li:nth-child(3) .pix { color: #b06a3b; }
+.leaderboard output { font-family: var(--fp); }
+.leaderboard li.me { outline: 2px solid var(--brand); }
+.leaderboard li.fresh { animation: jh-flash .6s cubic-bezier(.3, 1.4, .5, 1) both; background: color-mix(in oklab, var(--accent) 30%, transparent); }
+.scoreboard small { display: block; }
+
+/* ---------- Salon ekranı (jam canlı yayın) ---------- */
+.bigscreen main { max-width: none; padding: clamp(1rem, 3vw, 2.5rem); }
+.live { display: grid; gap: 1.6rem; }
+.live-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+.live-head h1 { font-size: clamp(2rem, 4.5vw, 4rem); margin: 0; flex: 1 1 auto; }
+.live-on { display: inline-flex; align-items: center; gap: .5rem; margin: 0; font-family: var(--fp); color: var(--danger); }
+.live-on i { width: 12px; height: 12px; border-radius: 50%; background: var(--danger); animation: jh-live 1.2s ease-in-out infinite; }
+@keyframes jh-live { 50% { opacity: .25; scale: .7; } }
+.live-theme { margin: 0; } .live-theme strong { font-size: clamp(1.6rem, 3.5vw, 3rem); }
+.live-clock { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+.live-clock .countdown { padding: 1.2rem 2rem; } .live-clock .cd-val { font-size: clamp(2.4rem, 7vw, 6rem); }
+.live-sub { display: flex; flex-direction: column; } .live-sub b { font-family: var(--fp); font-size: clamp(1.8rem, 4vw, 3.2rem); font-weight: 400; }
+.live-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.6rem; }
+.live-teams, .live-logs { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.live-teams { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.live-teams li, .live-logs li { background: var(--card); border: 2px solid var(--line); border-left: 8px solid var(--team, var(--brand)); border-radius: var(--r-m); padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .2rem;
+  animation: jh-rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+.live-teams li:nth-child(2), .live-logs li:nth-child(2) { animation-delay: .08s; } .live-teams li:nth-child(3), .live-logs li:nth-child(3) { animation-delay: .16s; }
+.live-teams li:nth-child(4), .live-logs li:nth-child(4) { animation-delay: .24s; } .live-teams li:nth-child(n+5), .live-logs li:nth-child(n+5) { animation-delay: .32s; }
+.live-teams b { font-family: var(--fd); font-size: 1.3rem; } .live-teams small, .live-logs small { color: var(--ink-2); }
+.live-logs p { margin: 0; }
+@media (max-width: 900px) { .live-grid { grid-template-columns: 1fr; } }

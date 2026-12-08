@@ -60,9 +60,9 @@ export const PHASES = [
 ] as const;
 
 /** İmza öğe: etkinlik yaşam döngüsü bir oyun "bölüm haritası" olarak çizilir. */
-export function levelMap(phase: string): Safe {
+export function levelMap(phase: string, vtName?: string): Safe {
   const idx = PHASES.findIndex((p) => p.key === phase);
-  return html`<ol class="levelmap" aria-label="Etkinlik aşamaları">
+  return html`<ol class="levelmap" aria-label="Etkinlik aşamaları" ${vtName ? raw(`style="view-transition-name:${vtName.replace(/[^a-z0-9-]/gi, '')}"`) : ''}>
     ${PHASES.map((p, i) => html`<li class="lvl ${i < idx ? 'cleared' : i === idx ? 'current' : 'locked'}" ${i === idx ? raw('aria-current="step"') : ''}>
       <span class="lvl-node" aria-hidden="true">${i < idx ? '✓' : p.icon}</span>
       <span class="lvl-label"><small>Bölüm ${i + 1}</small>${p.label}</span>
@@ -129,6 +129,7 @@ export function layout(ctx: LayoutCtx, body: Safe): string {
   <button class="navtoggle" aria-expanded="false" aria-controls="nav" data-navtoggle>Menü</button>
   <nav id="nav" class="nav">
     <a href="/">Etkinlikler</a>
+    <a href="/oyunlar">Oyunlar</a>
     <a href="/arsiv">Arşiv</a>
     <a href="/dogrula">Belge doğrula</a>
     ${u ? html`<a href="/panel">Panelim</a>

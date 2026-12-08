@@ -38,7 +38,7 @@ cd ~/jamhane && docker compose exec app node --import tsx src/db/seed.ts && dock
 2. **Game Jam 2026 → Takımlar:** Ön izlemede, katılımcılar programcı ve tasarımcı dengesine göre takımlara dağıtılıyor. **Yeniden karıştır** başka bir dağılım üretir; kullanılan seed kaydedildiği için aynı dağılım tekrar üretilebilir. Mevcut takımlar zaten uygulanmış durumda, yeniden uygulamaya gerek yok.
 3. **Kamp → "Jam stratejisi ve kapsam yönetimi" → Yoklama:** Ekranda QR kod açılır, kod her dakika yenilenir. Telefonda `p5` ile QR'ı okut: "yoklaman alındı" mesajı gelir. Aynı QR'ı ikinci kez okutursan "yoklaman zaten alınmış" hatası verir.
 4. **Hakediş:** Eğitmenlerin süreleri ve tutarları. Ödenmiş ya da onaylanmış bir hakediş sessizce değiştirilemez; **Süreyi düzelt** düzeltme nedeni ister ve değişiklik denetim kaydına geçer.
-5. **Jam:** Takımların teslim durumu ve açık destek talebi. **Kayıp Kare** için **Onayla ve yayınla**'ya bas. Oyun artık herkese açık ve halk oylamasına katılabiliyor.
+5. **Jam → Salon ekranını aç:** Projeksiyon için tam ekran sayfa açılır: büyük geri sayım, tema, takımların teslim durumu ve son devloglar; dakikada bir kendini yeniler. Sonra Jam sekmesine dön: takımların teslim durumu ve açık destek talebi. **Kayıp Kare** için **Onayla ve yayınla**'ya bas. Oyun artık herkese açık ve halk oylamasına katılabiliyor.
 6. **Özet → Raporlar:** CSV raporları indirilebiliyor. `=`, `+`, `-` veya `@` ile başlayan hücreler formül olarak çalışmasın diye etkisizleştiriliyor.
 
 ## 3. Katılımcı (2 dk)
