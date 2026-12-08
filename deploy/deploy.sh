@@ -11,6 +11,11 @@ git pull --ff-only
 if [ ! -f .env ]; then
   echo "==> .env oluşturuluyor"
   cp .env.example .env
+  # 80 portunu başka bir servis (ör. nginx) kullanıyorsa Caddy'nin HTTP girişi içeride kalır.
+  if ss -tln 2>/dev/null | grep -qE '[:.]80[[:space:]]'; then
+    sed -i 's/^HTTP_BIND=.*/HTTP_BIND=127.0.0.1:8088/' .env
+    echo "==> 80 portu kullanımda: Caddy HTTP girişi 127.0.0.1:8088'e bağlandı (http:// yönlendirmesi için bkz. deploy/nginx-jamhane.conf)"
+  fi
 fi
 if ! grep -qE '^APP_SECRET=.+' .env; then
   secret="$(openssl rand -hex 32 2>/dev/null || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"
