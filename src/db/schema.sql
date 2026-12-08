@@ -443,3 +443,14 @@ CREATE TABLE IF NOT EXISTS audit_log (
   ip TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS ix_audit_entity ON audit_log(entity, entity_id);
+
+-- Arcade kabini skor tablosu. Skor oyunun kendisinin bildirdiği değerdir ve doğrulanamaz: yalnızca eğlence amaçlıdır,
+-- jüri puanına ve halk oylamasına hiçbir şekilde karışmaz. Kişi başı oyun başına en iyi skor tutulur.
+CREATE TABLE IF NOT EXISTS game_scores (
+  game_id INTEGER NOT NULL REFERENCES games(id),
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  score INTEGER NOT NULL CHECK (score BETWEEN 0 AND 1000000000),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (game_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS ix_game_scores_top ON game_scores(game_id, score DESC);

@@ -117,6 +117,29 @@
       out.overScore.textContent = `Skor: ${s}`;
       over.hidden = false; over.style.animation = 'none'; void over.offsetWidth; over.style.animation = '';
       clearTimeout(overTimer); overTimer = setTimeout(() => { over.hidden = true; }, 2400);
+      sendScore(s);
     }
   });
+
+  // Giriş yapmış kullanıcının skoru oyun bitince skor tablosuna gönderilir (yalnızca eğlence amaçlı, doğrulanmaz)
+  const csrf = document.querySelector('input[name="_csrf"]')?.value;
+  function sendScore(s) {
+    const url = cab.dataset.scoreUrl;
+    if (!url || !csrf || s <= 0) return;
+    fetch(url, { method: 'POST', headers: { 'x-csrf-token': csrf }, body: new URLSearchParams({ score: String(s) }), credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.top) renderBoard(d.top, d.improved); }).catch(() => {});
+  }
+  function renderBoard(rows, improved) {
+    const ol = document.querySelector('[data-leaderboard]');
+    if (!ol) return;
+    document.querySelector('[data-leaderboard-empty]')?.remove();
+    ol.replaceChildren(...rows.map((r, i) => {
+      const li = document.createElement('li');
+      if (r.me) li.className = improved ? 'me fresh' : 'me';
+      const n = document.createElement('span'); n.className = 'pix'; n.textContent = String(i + 1);
+      const b = document.createElement('b'); b.textContent = r.name;
+      const o = document.createElement('output'); o.textContent = Number(r.score).toLocaleString('tr-TR');
+      li.append(n, b, o); return li;
+    }));
+  }
 })();

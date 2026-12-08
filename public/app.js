@@ -1,6 +1,7 @@
 // JAMHANE istemci betiği: aşamalı geliştirme — sayfalar bu betik olmadan da çalışır.
 (() => {
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
   // Tema değiştirici
@@ -27,13 +28,14 @@
     if (left <= 0) { out.textContent = 'SÜRE DOLDU'; return; }
     const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1e3) % 60;
     out.textContent = (d ? d + 'g ' : '') + `${pad(h)}:${pad(m)}:${pad(s)}`;
+    if (!still.matches) { out.classList.remove('tick'); void out.offsetWidth; out.classList.add('tick'); }
   });
   if (cds.length) { tick(); setInterval(tick, 1000); }
 
-  // Sayfa geçişi için tıklanan noktayı hatırla (iris bu noktadan açılır)
-  const vtPoint = (x, y) => { try { sessionStorage.setItem('jh-vt', JSON.stringify({ x: Math.round(x), y: Math.round(y), t: Date.now() })); } catch {} };
-  document.addEventListener('click', (e) => { if (e.target.closest('a[href], button')) vtPoint(e.clientX, e.clientY); }, true);
-  document.addEventListener('submit', (e) => { const r = (e.submitter || e.target).getBoundingClientRect(); vtPoint(r.left + r.width / 2, r.top + r.height / 2); }, true);
+  // Sayfa geçişi: arada görünecek renk, ayrılan sayfanın marka rengi
+  addEventListener('pageswap', () => {
+    try { sessionStorage.setItem('jh-vt-renk', getComputedStyle(document.body).getPropertyValue('--brand').trim()); } catch {}
+  });
 
   // Kritik işlem onayları
   document.addEventListener('click', (e) => {
@@ -87,4 +89,53 @@
   if (wall) setTimeout(() => location.reload(), Number(wall.dataset.autorefresh) * 1000);
 
   $$('[data-back]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); history.back(); }));
+
+  // ---------- Etkileşim animasyonları (hareket azaltma tercihinde kapalı) ----------
+  const fine = matchMedia('(pointer: fine)');
+
+  // Sayılar görününce sıfırdan sayarak yükselir (HUD kutuları)
+  const nums = $$('.hero-hud b, .hud-row b').filter((b) => /^\d{1,6}$/.test(b.textContent.trim()));
+  if (nums.length && !still.matches && 'IntersectionObserver' in window) {
+    const run = (b) => {
+      const to = Number(b.textContent.trim()), t0 = performance.now(), dur = 900 + Math.min(to, 400);
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur); b.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+      b.textContent = '0'; requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { io.unobserve(en.target); run(en.target); } }), { threshold: .6 });
+    nums.forEach((b) => io.observe(b));
+  }
+
+  // Kartuşlar imleci izleyerek eğilir
+  $$('.cart').forEach((c) => {
+    c.addEventListener('pointermove', (e) => {
+      if (still.matches || !fine.matches) return;
+      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-y * 8).toFixed(2) + 'deg');
+    });
+    c.addEventListener('pointerleave', () => { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); });
+  });
+
+  // Butona basınca piksel parçacıkları saçılır
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.btn:not([disabled])');
+    if (!b || still.matches || !b.animate) return;
+    const col = [getComputedStyle(b).backgroundColor, getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#ffc21a', '#ffffff'];
+    for (let i = 0; i < 10; i++) {
+      const p = document.createElement('i');
+      p.className = 'pixburst'; p.style.setProperty('--c', col[i % 3]);
+      p.style.left = e.clientX - 3 + 'px'; p.style.top = e.clientY - 3 + 'px';
+      document.body.appendChild(p);
+      const a = (Math.PI * 2 * i) / 10 + Math.random() * .5, d = 26 + Math.random() * 34;
+      p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d + 18}px) scale(.3)`, opacity: 0 }],
+        { duration: 520 + Math.random() * 200, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => p.remove();
+    }
+  });
+
+  // Başarı ve bilgi mesajları birkaç saniye sonra kendiliğinden kapanır (üzerine gelince bekler, tıklayınca kapanır)
+  $$('.flash-ok, .flash-info').forEach((f) => {
+    const close = () => { f.classList.add('closing'); setTimeout(() => f.remove(), 320); };
+    f.dataset.timer = ''; f.style.setProperty('--t', '6s');
+    f.addEventListener('animationend', (e) => { if (e.pseudoElement === '::after') close(); });
+    f.addEventListener('click', close);
+  });
 })();

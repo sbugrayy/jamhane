@@ -539,7 +539,8 @@ org.get('/org/:id/jam', (req, res) => {
     (SELECT COUNT(*) FROM team_tasks x WHERE x.team_id = t.id AND x.status = 'done') done, (SELECT COUNT(*) FROM team_tasks x WHERE x.team_id = t.id) tasks,
     (SELECT COUNT(*) FROM devlogs d WHERE d.team_id = t.id) logs FROM teams t LEFT JOIN games g ON g.team_id = t.id WHERE t.event_id = ? ORDER BY t.name`, c.ev.id);
   const tickets = q.all(`SELECT s.*, t.name team, u.name FROM support_tickets s JOIN teams t ON t.id = s.team_id JOIN users u ON u.id = s.user_id WHERE s.event_id = ? AND s.status != 'resolved' ORDER BY s.id`, c.ev.id);
-  shell(req, res, c, 'jam', 'Game Jam izleme', html`<div class="row gap wrap">${countdown(c.ev.theme_reveal_at, 'Tema açıklanma')}${countdown(c.ev.jam_end, 'Teslim son tarihi')}</div>
+  shell(req, res, c, 'jam', 'Game Jam izleme', html`<p><a class="btn btn-sm" href="/org/${c.ev.id}/canli" target="_blank" rel="noopener">Salon ekranını aç</a> <small class="muted">Projeksiyon için tam ekran canlı yayın: geri sayım, tema, takımlar, son devloglar.</small></p>
+    <div class="row gap wrap">${countdown(c.ev.theme_reveal_at, 'Tema açıklanma')}${countdown(c.ev.jam_end, 'Teslim son tarihi')}</div>
     <form method="post" action="/org/${c.ev.id}/sure-uzat" class="row gap">${csrfField(req.csrf)}<label for="ext">Süre uzat (dk)</label><input id="ext" type="number" name="minutes" min="5" max="1440" value="60" class="w-sm"><button class="btn btn-sm btn-ghost" data-confirm="Teslim süresi uzatılsın ve tüm katılımcılara bildirilsin mi?">Uzat</button></form>
     <div class="table-wrap"><table><thead><tr><th>Takım</th><th>Oyun</th><th>Görev</th><th>Devlog</th><th>Sürüm</th><th>Final</th><th>Yayın</th></tr></thead><tbody>
     ${teams.map((t) => html`<tr><td><a href="/takim/${t.id}" style="color:${t.color}"><b>${t.name}</b></a>${t.repo_url ? html`<small><a href="${t.repo_url}" target="_blank" rel="noopener nofollow">depo</a></small>` : ''}</td>
@@ -548,6 +549,31 @@ org.get('/org/:id/jam', (req, res) => {
       <td>${t.gid && t.final_version_id ? html`<form method="post" action="/org/${c.ev.id}/oyun/${t.gid}/yayin">${csrfField(req.csrf)}<button class="btn btn-sm ${t.published ? 'btn-ghost' : ''}">${t.published ? 'Yayından kaldır' : 'Onayla ve yayınla'}</button></form>` : '—'}</td></tr>`)}</tbody></table></div>
     <h2>Açık destek talepleri</h2>${tickets.length ? html`<ul class="tickets">${tickets.map((s) => html`<li>${chip(s.status)}<b>${s.team}</b><span>${s.body}</span><small>${s.name}, ${fmtDate(s.created_at)}</small></li>`)}</ul>` : empty('Açık destek talebi yok.')}`);
 });
+/* Salon ekranı: projeksiyonda gösterilecek tam ekran canlı yayın. Dakikada bir kendini yeniler. */
+org.get('/org/:id/canli', (req, res) => {
+  const c = ctx(req);
+  const ev = c.ev;
+  const now = new Date();
+  const themeOpen = ev.theme_reveal_at && ev.jam_theme && new Date(ev.theme_reveal_at) <= now;
+  const target = ev.jam_end && new Date(ev.jam_end) > now ? [ev.jam_end, 'Teslime kalan'] : ev.jam_start && new Date(ev.jam_start) > now ? [ev.jam_start, 'Jamin başlamasına'] : [null, ''];
+  const teams = q.all(`SELECT t.name, t.color, t.motto, g.title, g.final_version_id,
+      (SELECT COUNT(*) FROM game_versions v WHERE v.game_id = g.id) versions,
+      (SELECT COUNT(*) FROM team_tasks x WHERE x.team_id = t.id AND x.status = 'done') done, (SELECT COUNT(*) FROM team_tasks x WHERE x.team_id = t.id) tasks
+    FROM teams t LEFT JOIN games g ON g.team_id = t.id WHERE t.event_id = ? ORDER BY t.name`, ev.id);
+  const logs = q.all(`SELECT d.body, d.created_at, t.name team, t.color FROM devlogs d JOIN teams t ON t.id = d.team_id WHERE t.event_id = ? ORDER BY d.id DESC LIMIT 6`, ev.id);
+  const submitted = teams.filter((t) => t.final_version_id).length;
+  page(req, res, ev.name + ' canlı', html`<div class="live" data-autorefresh="60">
+    <header class="live-head"><p class="live-on"><i aria-hidden="true"></i>Canlı</p><h1>${ev.name}</h1>
+      ${themeOpen ? html`<div class="theme-reveal open live-theme"><span>Tema</span><strong>${ev.jam_theme}</strong></div>` : html`<div class="theme-reveal sealed live-theme"><span>Tema</span><strong>???</strong></div>`}</header>
+    <div class="live-clock">${target[0] ? countdown(target[0], String(target[1])) : html`<div class="countdown"><span class="cd-label">Durum</span><span class="cd-val">SÜRE DOLDU</span></div>`}
+      <div class="live-sub"><b>${submitted}/${teams.length}</b><span>takım final sürümünü teslim etti</span></div></div>
+    <div class="live-grid"><section><h2>Takımlar</h2><ul class="live-teams">${teams.map((t) => html`<li style="--team:${t.color}">
+        <b>${t.name}</b><span>${t.title ?? 'Oyun adı henüz yok'}</span>${meter(t.done, t.tasks || 1, t.name + ' görev ilerlemesi')}
+        <small>${t.final_version_id ? '✓ Teslim edildi' : t.versions ? `${t.versions} sürüm yüklendi` : 'Henüz sürüm yok'}</small></li>`)}</ul></section>
+      <section><h2>Son devloglar</h2>${logs.length ? html`<ul class="live-logs">${logs.map((l) => html`<li style="--team:${l.color}"><b>${l.team}</b><p>${l.body}</p><small>${fmtDate(l.created_at)}</small></li>`)}</ul>` : empty('Henüz devlog paylaşılmadı.')}</section></div>
+  </div>`, { theme: c.theme, bodyClass: 'bigscreen' });
+});
+
 org.post('/org/:id/sure-uzat', (req, res) => {
   const c = ctx(req);
   if (!c.ev.jam_end) throw badRequest('Önce teslim son tarihini ayarlayın.');

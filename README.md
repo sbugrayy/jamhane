@@ -15,8 +15,10 @@ Tasarım konsepti **"level tasarım defteri"**: zemin milimetrik kâğıt, etkin
 **Öne çıkanlar**
 - **Bölüm haritası:** başvurudan arşive altı aşama, etkinliğin o anki konumu ve sonraki teslim tarihine geri sayım.
 - **Arcade kabini:** teslim edilen HTML5 oyunlar ayrı origin'deki sandbox iframe'de, jeton ekranı, duraklatma, tam ekran ve skor köprüsüyle (`postMessage`) oynanıyor.
-- **Voksel bahçe:** sayfanın altında iple oynayan kediler, top kovalayan köpek ve uyuyan hayvanlar; canvas ile çiziliyor, ekran boyuna uyuyor, hareket azaltma tercihine uyuyor.
-- **Sayfa geçişleri:** View Transitions API ile iris kapanış/açılış animasyonu; desteklemeyen tarayıcılarda normal gezinme.
+- **Oyun galerisi ve skor tablosu:** bütün etkinliklerin oyunları tek sayfada, yıla ve türe göre süzülebiliyor. Giriş yapan oyuncunun kabindeki skoru oyun bitince tabloya yazılıyor (yalnızca eğlence amaçlı; jüri puanına karışmıyor).
+- **Salon ekranı:** organizatör için projeksiyonda açılacak canlı yayın sayfası: dev geri sayım, tema, takımların teslim durumu ve son devloglar.
+- **Voksel bahçe:** sayfanın altında yün yumağıyla oynayan kediler, pong oynayan köpek ve uyuyan hayvanlar. Koyu temada gece olur (ay, yıldız, ateş böcekleri), teslime bir saatten az kalınca hayvanlar telaşlanır, sonuç sayfalarında konfeti yağar.
+- **Sayfa geçişleri ve animasyonlar:** View Transitions API ile "sahne değişimi": eski sayfa derinliğe çekilirken yenisi kenardan açılır, etkinlik adı ve bölüm haritası karttan sayfaya uçar, geri gidişte yön tersine döner. Sayılar sayarak yükselir, kartuşlar imleci izleyerek eğilir, butonlar piksel parçacık saçar. Hepsi hareket azaltma tercihinde kapanır.
 
 ## Hızlı başlangıç
 
@@ -173,7 +175,7 @@ Referanslar: OWASP ASVS, OWASP Cheat Sheet Series.
 
 ## Kritik kabul testleri
 
-`npm test` ile 23 test çalışıyor ve şartname §26'daki senaryoları birebir kapsıyor: mükerrer başvuru, son kontenjanda eş zamanlı kabul, önceki ret tespiti, e-posta hatasında kaydın korunması ve yeniden deneme, tek kullanımlık aktivasyon, transkript IDOR, yetkisiz etkinlik, CSRF, süresi dolmuş veya sahte QR ve mükerrer yoklama, yetersiz tasarımcıda takım, erken tema, ayrılan üyenin yetkisi, süre sonrası teslim, jüri izolasyonu ve kilit, hatalı ağırlık, onaylı hakedişin korunması ve düzeltme denetimi, başkasının ücreti, zararlı dosya ve zip-slip, tema sürümlerinin bağımsızlığı, GitHub kesintisi, iptal edilmiş belge, HTML5 izolasyonu, eş zamanlı oylar, giriş hız sınırı.
+`npm test` ile 28 test çalışıyor ve şartname §26'daki senaryoları birebir kapsıyor: mükerrer başvuru, son kontenjanda eş zamanlı kabul, önceki ret tespiti, e-posta hatasında kaydın korunması ve yeniden deneme, tek kullanımlık aktivasyon, transkript IDOR, yetkisiz etkinlik, CSRF, süresi dolmuş veya sahte QR ve mükerrer yoklama, yetersiz tasarımcıda takım, erken tema, ayrılan üyenin yetkisi, süre sonrası teslim, jüri izolasyonu ve kilit, hatalı ağırlık, onaylı hakedişin korunması ve düzeltme denetimi, başkasının ücreti, zararlı dosya ve zip-slip, tema sürümlerinin bağımsızlığı, GitHub kesintisi, iptal edilmiş belge, HTML5 izolasyonu, eş zamanlı oylar, giriş hız sınırı. Ek testler skor tablosunu (geçersiz skor, CSRF, yayında olmayan oyun), galeri süzgecini, salon ekranı yetkisini ve tuş kılavuzunu kapsıyor.
 
 ## Yedekleme ve geri yükleme
 

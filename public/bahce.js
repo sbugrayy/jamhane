@@ -246,11 +246,30 @@
     }
   }
 
+  /* ---------- Ortam: gece, teslim paniği, kutlama ---------- */
+  const root = document.documentElement;
+  const darkMq = matchMedia('(prefers-color-scheme: dark)');
+  const isNight = () => root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && darkMq.matches);
+  // Sayfadaki bir geri sayım bir saatten az gösteriyorsa hayvanlar telaşlanır
+  const deadlines = [...document.querySelectorAll('[data-countdown]')].map((el) => Date.parse(el.dataset.countdown)).filter((n) => n > 0);
+  const panicNow = () => deadlines.some((d) => d - Date.now() > 0 && d - Date.now() < 3600e3);
+  let panic = panicNow(), panicT = 0;
+  const PANIC_LINES = ['ACELE!', 'SÜRE!', 'BUILD AL!', 'COMMIT!', 'YETİŞ!'];
+  const stars = [];
+  { const r = seeded(31); for (let i = 0; i < 40; i++) stars.push([r(), r() * 0.55, r() * 6.28]); }
+
   /* ---------- Davranışlar ---------- */
   let t = 0;
   const pose = {};
   function update(dt) {
+    if (panic) dt *= 1.9;
     t += dt;
+    if (panic && (panicT -= dt) <= 0) {
+      panicT = 1.6 + Math.random() * 1.6;
+      const who = talkers.filter((a) => a.on !== false && a !== sleeper);
+      const a = who[(Math.random() * who.length) | 0];
+      if (a) talk(a, PANIC_LINES[(Math.random() * PANIC_LINES.length) | 0]);
+    }
     // Kediler ve yumak: yumak iki kedi arasında gidip gelir, karşılayan kedi patiyle vurur
     const T = 1.6, legN = Math.floor(t / T), u = (t / T) % 1;
     const from = catA.ax + 11, to = catB.ax - 7;
@@ -378,8 +397,31 @@
     x.textAlign = 'start'; x.textBaseline = 'alphabetic'; x.lineWidth = 0.8; x.globalAlpha = 1;
   }
 
+  function sky() {
+    // gece: ay, yıldızlar; zemin ve hayvanlar sonra hafifçe karartılır
+    for (const [sx, sy, ph] of stars) {
+      x.globalAlpha = 0.35 + 0.35 * Math.sin(t * 2 + ph);
+      x.fillStyle = '#fff6c8'; x.fillRect(Math.round(sx * cssW), Math.round(sy * cssH), Math.max(1.5, S * 0.35), Math.max(1.5, S * 0.35));
+    }
+    x.globalAlpha = 1;
+    const mx = cssW - S * 12, my = S * 5, mr = S * 3;
+    x.fillStyle = 'rgba(255,246,200,.18)'; x.beginPath(); x.arc(mx, my, mr * 1.9, 0, 7); x.fill();
+    x.fillStyle = '#fff6c8'; x.beginPath(); x.arc(mx, my, mr, 0, 7); x.fill();
+    x.fillStyle = 'rgba(20,22,43,.9)'; x.beginPath(); x.arc(mx + mr * 0.45, my - mr * 0.25, mr * 0.85, 0, 7); x.fill();
+  }
+  function fireflies() {
+    for (let i = 0; i < 9; i++) {
+      const fx = ((i * 0.113 + Math.sin(t * 0.3 + i) * 0.04 + 0.03) % 1) * cssW, fy = cssH * (0.35 + 0.25 * Math.sin(t * 0.7 + i * 1.7));
+      const on = 0.5 + 0.5 * Math.sin(t * 3 + i * 2.1);
+      x.fillStyle = `rgba(214,255,120,${0.15 * on})`; x.beginPath(); x.arc(fx, fy, S * 1.6, 0, 7); x.fill();
+      x.fillStyle = `rgba(234,255,170,${0.4 + 0.6 * on})`; x.fillRect(fx - S * 0.3, fy - S * 0.3, S * 0.6, S * 0.6);
+    }
+  }
+
   function render() {
     x.clearRect(0, 0, cssW, cssH);
+    const night = isNight();
+    if (night) sky();
     ground();
     const items = [];
     for (const fl of flowers) items.push([fl, () => fl.vox]);
@@ -403,6 +445,7 @@
       if (a === tv) pongScreen();
     }
     if (sleeper.on && !(sleeper.st > 0)) zzz();
+    if (night) { x.fillStyle = 'rgba(12,16,48,.28)'; x.fillRect(0, S * 8, cssW, cssH); fireflies(); }
     for (const a of talkers) if (a.on !== false) bubble(a);
   }
 
@@ -425,6 +468,39 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) play(); });
   still.addEventListener?.('change', () => (still.matches ? once() : play()));
   document.fonts?.ready.then(() => render());
+
+  // Tema değişince (gece/gündüz) hemen yeniden çiz; geri sayım bir saatin altına inince paniğe geç
+  new MutationObserver(() => render()).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  darkMq.addEventListener?.('change', () => render());
+  if (deadlines.length) setInterval(() => { panic = panicNow(); }, 5000);
+
+  // Sonuç sayfalarında (sıralama listesi varsa) bir kez kutlama: hayvanlar zıplar, ekrana piksel konfeti yağar
+  if (document.querySelector('.ranklist li') && !still.matches) {
+    setTimeout(() => talkers.filter((a) => a.on !== false && a !== sleeper).forEach((a, i) => setTimeout(() => talk(a, 'YAŞASIN!'), i * 140)), 600);
+    confetti();
+  }
+  function confetti() {
+    const c = document.createElement('canvas');
+    c.setAttribute('aria-hidden', 'true');
+    c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50';
+    document.body.appendChild(c);
+    const g = c.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+    const W = (c.width = innerWidth * dpr), H = (c.height = innerHeight * dpr);
+    const cols = ['#ffc21a', '#6c3cf0', '#19b37a', '#f0433a', '#2a9df4', '#ff7ab6'];
+    const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: -Math.random() * H * 0.6, vx: (Math.random() - 0.5) * 2 * dpr, vy: (2 + Math.random() * 3) * dpr,
+      s: (5 + Math.random() * 5) * dpr, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, c: cols[(Math.random() * cols.length) | 0] }));
+    const t0 = performance.now();
+    (function step(now) {
+      const age = now - t0;
+      g.clearRect(0, 0, W, H);
+      g.globalAlpha = Math.max(0, Math.min(1, (4200 - age) / 800));
+      for (const p of ps) {
+        p.x += p.vx + Math.sin((p.y + p.r * 40) / (60 * dpr)) * 0.8 * dpr; p.y += p.vy; p.r += p.vr;
+        g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore();
+      }
+      if (age < 4200) requestAnimationFrame(step); else c.remove();
+    })(t0);
+  }
 
   // Tıklayınca hayvan zıplar ve konuşur
   const hit = (e) => {

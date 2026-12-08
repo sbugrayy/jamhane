@@ -315,6 +315,83 @@ test('giriş hız sınırı: 5 başarısız denemeden sonra doğru parola da red
   assert.equal(await login('brute@test.local'), null);
 });
 
+/* ---------- Ek özellikler: skor tablosu, oyun galerisi, salon ekranı ---------- */
+const scores = await import('../src/services/scores.js');
+const { keyHints } = await import('../src/lib/player.js');
+
+function mkGame(published = 1, title = 'Skorlu') {
+  const e = mkEvent();
+  const t = q.run(`INSERT INTO teams(event_id, name, color) VALUES (?, 'Skor Takımı', '#19b37a')`, e.id).id;
+  const g = q.run(`INSERT INTO games(event_id, team_id, title, genre, published) VALUES (?,?,?, 'Bulmaca', ?)`, e.id, t, title, published).id;
+  const v = q.run(`INSERT INTO game_versions(game_id, version, html5_dir, created_by) VALUES (?, 1, 'skor', ?)`, g, admin).id;
+  q.run('UPDATE games SET final_version_id = ? WHERE id = ?', v, g);
+  return { e, g };
+}
+const csrfFrom = async (cookie: string, path = '/panel') => (await (await fetch(base + path, { headers: { cookie } })).text()).match(/name="_csrf" value="([^"]+)"/)![1];
+
+test('skor tablosu yalnızca en iyi skoru tutar, geçersiz skoru ve yayında olmayan oyunu reddeder', () => {
+  const { g } = mkGame();
+  const u = mkUser('skorcu@test.local', 'Ayşe Nur Demir');
+  const t0 = Date.now();
+  assert.deepEqual(scores.submitScore(g, u, 120, t0), { best: 120, improved: true });
+  assert.deepEqual(scores.submitScore(g, u, 80, t0 + 5000), { best: 120, improved: false });
+  assert.equal(scores.submitScore(g, u, 300, t0 + 500).improved, false, 'çok sık gönderim yok sayılır');
+  assert.deepEqual(scores.submitScore(g, u, 300, t0 + 5000), { best: 300, improved: true });
+  for (const bad of [-1, 1.5, 'abc', 2e9, null]) assert.throws(() => scores.submitScore(g, u, bad, t0 + 9000), /Geçersiz skor/);
+  const draft = mkGame(0, 'Taslak oyun');
+  assert.throws(() => scores.submitScore(draft.g, u, 10), /bulunamadı/);
+  const top = scores.topScores(g, u);
+  assert.equal(top.length, 1);
+  assert.deepEqual(top[0], { name: 'Ayşe Nur D.', score: 300, me: true });
+});
+
+test('skor gönderimi giriş ve CSRF belirteci ister', async () => {
+  const { g } = mkGame();
+  const anon = await fetch(`${base}/oyun/${g}/skor`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ score: '5' }) });
+  assert.ok(anon.status === 403 || anon.status === 302 || anon.status === 401);
+  mkUser('skor2@test.local');
+  const cookie = (await login('skor2@test.local'))!;
+  const noCsrf = await fetch(`${base}/oyun/${g}/skor`, { method: 'POST', redirect: 'manual', headers: { cookie }, body: new URLSearchParams({ score: '5' }) });
+  assert.equal(noCsrf.status, 403);
+  const csrf = await csrfFrom(cookie);
+  const ok = await fetch(`${base}/oyun/${g}/skor`, { method: 'POST', headers: { cookie, 'x-csrf-token': csrf }, body: new URLSearchParams({ score: '42' }) });
+  assert.equal(ok.status, 200);
+  const body = await ok.json();
+  assert.equal(body.best, 42);
+  assert.equal(body.top[0].score, 42);
+  assert.match(await (await fetch(`${base}/oyun/${g}`, { headers: { cookie } })).text(), /data-score-url="\/oyun\/\d+\/skor"/);
+});
+
+test('oyun galerisi yalnızca yayındaki oyunları listeler ve türe göre süzer', async () => {
+  const pub = mkGame(1, 'Galeri Yayında');
+  mkGame(0, 'Galeri Gizli');
+  const html = await (await fetch(`${base}/oyunlar?q=Galeri`)).text();
+  assert.ok(html.includes('Galeri Yayında'));
+  assert.ok(!html.includes('Galeri Gizli'));
+  assert.ok(!(await (await fetch(`${base}/oyunlar?q=Galeri&tur=Platform`)).text()).includes('Galeri Yayında'));
+  assert.ok(html.includes(`/oyun/${pub.g}`));
+});
+
+test('salon ekranı yalnızca organizatöre açıktır ve temayı açıklanmadan göstermez', async () => {
+  const { e } = mkGame();
+  const org = mkUser('salon@test.local');
+  q.run(`INSERT INTO event_roles(user_id, event_id, role) VALUES (?, ?, 'organizer')`, org, e.id);
+  mkUser('meraklı@test.local');
+  const other = (await login('meraklı@test.local'))!;
+  assert.equal((await fetch(`${base}/org/${e.id}/canli`, { headers: { cookie: other } })).status, 403);
+  const cookie = (await login('salon@test.local'))!;
+  const r = await fetch(`${base}/org/${e.id}/canli`, { headers: { cookie } });
+  assert.equal(r.status, 200);
+  const html = await r.text();
+  assert.ok(html.includes('Skor Takımı'));
+  assert.ok(!html.includes('GIZLI-TEMA-XYZ'), 'tema açıklanma zamanından önce görünmez');
+});
+
+test('tuş kılavuzu oyun talimatından çıkarılır', () => {
+  assert.deepEqual(keyHints('Ok tuşlarıyla yürü, boşlukla zıpla'), ['←', '↑', '↓', '→', 'Boşluk']);
+  assert.deepEqual(keyHints(null), []);
+});
+
 // Basit ZIP oluşturucu (test için)
 function mkZip(files: Array<[string, string]>): Buffer {
   const locals: Buffer[] = [], centrals: Buffer[] = [];
