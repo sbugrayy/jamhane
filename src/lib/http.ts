@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
 import { q } from '../db/index.js';
-import { config, isProd } from '../config.js';
+import { config, isHttps } from '../config.js';
 import { hmac, randomToken, safeEqual, sha256 } from './security.js';
 import { forbidden, AppError } from './errors.js';
 import { layout, type Safe, type Theme } from './html.js';
@@ -14,7 +14,7 @@ declare global {
   }
 }
 
-export const SESSION_COOKIE = isProd ? '__Host-jh' : 'jh';
+export const SESSION_COOKIE = isHttps ? '__Host-jh' : 'jh';
 
 export function parseCookies(h?: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -27,7 +27,7 @@ export function parseCookies(h?: string): Record<string, string> {
 
 function setCookie(res: Response, name: string, val: string, maxAgeSec: number) {
   const parts = [`${name}=${encodeURIComponent(val)}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', `Max-Age=${maxAgeSec}`];
-  if (isProd) parts.push('Secure');
+  if (isHttps) parts.push('Secure');
   res.append('Set-Cookie', parts.join('; '));
 }
 

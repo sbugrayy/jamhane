@@ -1,0 +1,47 @@
+# JAMHANE canlı demo: uygulama + HTTPS'i sonlandıran Caddy.
+# Caddy, Let's Encrypt sertifikasını kendisi alır ve yeniler. Ayarlar .env dosyasından okunur (bkz. .env.example).
+#   Uygulama:  https://${APP_DOMAIN}    → app:4000
+#   Oyunlar:   https://${GAMES_DOMAIN}  → app:4001 (ayrı origin; oturum çerezine erişemez)
+services:
+  app:
+    build: .
+    image: jamhane:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      BASE_URL: https://${APP_DOMAIN:?APP_DOMAIN .env dosyasında tanımlı olmalı}
+      GAMES_ORIGIN: https://${GAMES_DOMAIN:?GAMES_DOMAIN .env dosyasında tanımlı olmalı}
+      APP_SECRET: ${APP_SECRET:?APP_SECRET .env dosyasında tanımlı olmalı}
+      MAIL_MODE: ${MAIL_MODE:-console}
+      ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-ogr.balikesir.edu.tr}
+      DEMO_SEED: ${DEMO_SEED:-1}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    volumes:
+      - jamhane-data:/app/data
+      - jamhane-storage:/app/storage
+    expose:
+      - "4000"
+      - "4001"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      GAMES_DOMAIN: ${GAMES_DOMAIN}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  jamhane-data:
+  jamhane-storage:
+  caddy-data:
+  caddy-config:

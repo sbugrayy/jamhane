@@ -24,3 +24,10 @@ export const config = {
   githubToken: env.GITHUB_TOKEN,
   root,
 };
+
+/**
+ * HTTPS'e bağlı davranışlar (Secure/__Host- çerez, HSTS, https yönlendirmesi) BASE_URL'den türetilir.
+ * Böylece TLS'i önündeki ters vekil (Caddy) sonlandıran üretim kurulumu güvenli çalışır,
+ * TLS'siz bir iç ağ kurulumunda ise giriş yapılamaz hale gelmez.
+ */
+export const isHttps = config.baseUrl.startsWith('https://');
