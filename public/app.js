@@ -1,0 +1,85 @@
+// JAMHANE istemci betiği: aşamalı geliştirme — sayfalar bu betik olmadan da çalışır.
+(() => {
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+  // Tema değiştirici
+  $$('[data-themetoggle]').forEach((b) => b.addEventListener('click', () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    store.set('jh-theme', next);
+  }));
+
+  // Mobil menü
+  $$('[data-navtoggle]').forEach((b) => b.addEventListener('click', () => {
+    const nav = document.getElementById(b.getAttribute('aria-controls'));
+    const open = nav.classList.toggle('open');
+    b.setAttribute('aria-expanded', String(open));
+  }));
+
+  // Geri sayım (HUD)
+  const cds = $$('[data-countdown]');
+  const pad = (n) => String(n).padStart(2, '0');
+  const tick = () => cds.forEach((el) => {
+    const left = new Date(el.dataset.countdown) - Date.now();
+    const out = el.querySelector('.cd-val');
+    if (left <= 0) { out.textContent = 'SÜRE DOLDU'; return; }
+    const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1e3) % 60;
+    out.textContent = (d ? d + 'g ' : '') + `${pad(h)}:${pad(m)}:${pad(s)}`;
+  });
+  if (cds.length) { tick(); setInterval(tick, 1000); }
+
+  // Kritik işlem onayları
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-confirm]');
+    if (b && !confirm(b.dataset.confirm)) e.preventDefault();
+  });
+  document.addEventListener('submit', (e) => {
+    const btn = e.submitter;
+    if (btn && btn.hasAttribute('data-progress')) { btn.disabled = true; btn.textContent = 'Yükleniyor…'; }
+  });
+
+  // Puan kaydırıcıları
+  $$('input[type="range"][data-out]').forEach((r) => {
+    const o = document.getElementById(r.dataset.out);
+    r.addEventListener('input', () => { o.textContent = r.value; });
+  });
+
+  // Kriter ağırlıkları toplamı canlı
+  $$('form[data-weights]').forEach((f) => {
+    const out = f.querySelector('[data-weight-sum]');
+    const upd = () => {
+      const sum = $$('[data-weight]', f).reduce((a, i) => a + (Number(i.value) || 0), 0);
+      out.textContent = sum;
+      out.classList.toggle('bad', Math.abs(sum - 100) > 0.001);
+    };
+    f.addEventListener('input', upd); upd();
+  });
+
+  // Fakülteye göre bölüm listesi
+  const fac = document.querySelector('[data-faculty]'), dep = document.querySelector('[data-department]');
+  if (fac && dep) {
+    const filter = () => {
+      $$('option[data-fac]', dep).forEach((o) => { o.hidden = o.dataset.fac !== fac.value; });
+      if (dep.selectedOptions[0]?.hidden) dep.value = '';
+      dep.options[0].textContent = fac.value ? 'Bölüm seçin…' : 'Önce fakülte seçin…';
+    };
+    fac.addEventListener('change', filter); filter();
+  }
+
+  // Dosya boyutu ön kontrolü (sunucu yine doğrular)
+  $$('input[type="file"][data-maxbytes]').forEach((i) => i.addEventListener('change', () => {
+    const f = i.files[0];
+    i.setCustomValidity(f && f.size > Number(i.dataset.maxbytes) ? 'Dosya 10 MB sınırını aşıyor.' : '');
+    i.reportValidity();
+  }));
+
+  // QR yoklama ekranı: kod süresi dolmadan yenilenir
+  const qr = document.querySelector('[data-qr-refresh]');
+  if (qr) setTimeout(() => location.reload(), Number(qr.dataset.qrRefresh) * 1000);
+  const wall = document.querySelector('[data-autorefresh]');
+  if (wall) setTimeout(() => location.reload(), Number(wall.dataset.autorefresh) * 1000);
+
+  $$('[data-back]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); history.back(); }));
+})();
