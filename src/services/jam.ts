@@ -115,7 +115,7 @@ export function castVote(eventId: number, gameId: number, userId: number) {
     const own = q.get('SELECT 1 FROM team_members WHERE team_id = ? AND user_id = ?', g.team_id, userId);
     if (own) throw forbidden('Kendi takımının oyununa oy veremezsin.');
     try { q.run('INSERT INTO votes(event_id, game_id, user_id) VALUES (?,?,?)', eventId, gameId, userId); }
-    catch (e) { if (String(e).includes('UNIQUE')) throw conflict('Bu etkinlikte oyunu zaten kullandın.'); throw e; }
+    catch (e) { if (String(e).includes('UNIQUE')) throw conflict('Bu etkinlikte oy hakkını zaten kullandın.'); throw e; }
   });
 }
 

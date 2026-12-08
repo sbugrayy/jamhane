@@ -296,7 +296,7 @@ pub.post('/oyun/:id/oy', requireLogin, (req, res) => {
   const g = q.get('SELECT id, event_id FROM games WHERE id = ?', Number(req.params.id));
   if (!g) throw notFound();
   castVote(g.event_id, g.id, req.user!.id);
-  flash(res, 'ok', 'Oyun kaydedildi. Teşekkürler!');
+  flash(res, 'ok', 'Oy verildi, teşekkürler!');
   res.redirect('/oyun/' + g.id);
 });
 
