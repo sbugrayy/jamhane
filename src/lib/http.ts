@@ -120,9 +120,9 @@ export function unreadCount(userId?: number) {
   return userId ? (q.get<{ n: number }>('SELECT COUNT(*) n FROM notifications WHERE user_id = ? AND read_at IS NULL', userId)?.n ?? 0) : 0;
 }
 
-export function page(req: Request, res: Response, title: string, body: Safe, opts: { theme?: Theme | null; status?: number; bodyClass?: string } = {}) {
+export function page(req: Request, res: Response, title: string, body: Safe, opts: { theme?: Theme | null; status?: number; bodyClass?: string; description?: string } = {}) {
   res.status(opts.status ?? 200).type('html').send(layout({
-    title, user: req.user, csrf: req.csrf, flash: req.flashMsg, theme: opts.theme, unread: unreadCount(req.user?.id), bodyClass: opts.bodyClass,
+    title, user: req.user, csrf: req.csrf, flash: req.flashMsg, theme: opts.theme, unread: unreadCount(req.user?.id), bodyClass: opts.bodyClass, description: opts.description,
   }, body));
 }
 

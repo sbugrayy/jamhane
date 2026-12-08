@@ -125,7 +125,7 @@ pub.get('/e/:slug', (req, res) => {
     <details><summary>Kimler başvurabilir?</summary><p>Yalnızca Balıkesir Üniversitesi öğrencileri. Başvuruda @ogr.balikesir.edu.tr e-postanı doğrulaman ve güncel transkriptini yüklemen gerekir.</p></details>
     <details><summary>Takımlar nasıl kuruluyor?</summary><p>Katılımını onaylayan öğrenciler kurallara göre dengeli ve rastgele dağıtılır; her takımda programcı ve tasarımcı bulunur.</p></details>
     <details><summary>Daha önce reddedildim, yine başvurabilir miyim?</summary><p>Evet. Önceki başvurun sistemde tanınır ve değerlendirmede öncelik puanı alırsın.</p></details>
-  </section>`, { theme });
+  </section>`, { theme, description: `${ev.name}: ${(theme as any).tagline ?? ""} Bölüm haritası, takvim, ekip ve oyunlar.` });
 });
 
 /* ---------- Başvuru ---------- */
@@ -295,7 +295,7 @@ pub.get('/oyun/:id', (req, res) => {
           : html`<form method="post" action="/oyun/${g.id}/oy">${csrfField(req.csrf)}<button class="btn">Bu oyuna oy ver</button><small class="muted">Etkinlik başına bir oy hakkın var.</small></form>`}</section>` : ''}
     </aside></div>
     ${shots.length ? html`<div class="shots">${shots.map((s) => html`<img src="/medya/${s.file}" alt="Oyun ekran görüntüsü" loading="lazy">`)}</div>` : ''}
-  </section>`, { theme });
+  </section>`, { theme, description: `${g.title}: ${g.team} takımının ${g.ev_name} oyunu. Tarayıcıda oyna, skor tablosuna gir.` });
 });
 
 const leaderboard = (rows: ScoreRow[]) => html`<ol class="leaderboard" data-leaderboard>${rows.map((r, i) => html`<li class="${r.me ? 'me' : ''}"><span class="pix">${i + 1}</span><b>${r.name}</b><output>${r.score.toLocaleString('tr-TR')}</output></li>`)}</ol>
@@ -344,7 +344,7 @@ pub.get('/oyunlar', (req, res) => {
       <span>${g.team}</span>
       <small>${g.ev_name}${g.genre ? `, ${g.genre}` : ''}</small>
       <span class="tile-stats">${g.best ? html`<span>Rekor ${Number(g.best).toLocaleString('tr-TR')}</span>` : ''}${g.votes ? html`<span>${g.votes} oy</span>` : ''}</span>
-    </a>`)}</div>` : empty('Aramana uyan oyun yok.')}`);
+    </a>`)}</div>` : empty('Aramana uyan oyun yok.')}`, { description: 'JAMHANE oyun galerisi: kamplarda ve game jamlerde yapılan oyunları tarayıcıda oyna, yıla ve türe göre süz.' });
 });
 
 /* ---------- Arşiv ---------- */
@@ -396,7 +396,7 @@ pub.get('/arsiv/:slug', (req, res) => {
     </aside></div>
     <section class="panel"><h2>Eğitim programı</h2><ol class="schedule">${trainings.map((t) => html`<li><time>${fmtDate(t.starts_at, false)}</time><b>${t.title}</b></li>`)}</ol></section>
     ${photos.length ? html`<section><h2 class="section-h">Fotoğraflar</h2><div class="shots">${photos.map((p) => html`<figure><img src="/medya/${p.file}" alt="${p.caption}" loading="lazy"><figcaption>${p.caption}</figcaption></figure>`)}</div></section>` : ''}
-  `, { theme });
+  `, { theme, description: `${ev.name} arşivi: sonuçlar, takımlar, ödüller ve eğitim programı.` });
 });
 
 /* ---------- Belge doğrulama ---------- */

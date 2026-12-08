@@ -30,8 +30,7 @@ export function keyHints(instructions?: string | null): string[] {
 export function gamePlayer(g: PlayerGame, html5Dir: string, scoreUrl?: string): Safe {
   const src = `${config.gamesOrigin}/${html5Dir}/index.html`;
   const keys = keyHints(g.instructions);
-  return html`<link rel="stylesheet" href="/static/player.css">
-  <div class="cab" data-player data-src="${src}" data-game="${g.id}" ${scoreUrl ? raw(`data-score-url="${scoreUrl}"`) : ''} style="--team:${g.color ?? '#6c3cf0'}">
+  return html`<div class="cab" data-player data-src="${src}" data-game="${g.id}" ${scoreUrl ? raw(`data-score-url="${scoreUrl}"`) : ''} style="--team:${g.color ?? '#6c3cf0'}">
     <div class="cab-marquee">
       <span class="cab-bulbs" aria-hidden="true"></span>
       <b class="cab-title">${g.title}</b>
