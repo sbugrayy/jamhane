@@ -1,0 +1,10 @@
+# HTTP isteklerini HTTPS'e yönlendirme ve sertifika alma/yenileme Caddy tarafından otomatik yapılır.
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:4000
+}
+
+{$GAMES_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:4001
+}

@@ -1,0 +1,13 @@
+.git
+.github
+.claude
+node_modules
+data
+storage
+tests
+graphify-out
+*.md
+.env
+.env.*
+docker-compose.yml
+Dockerfile

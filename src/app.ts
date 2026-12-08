@@ -1,7 +1,7 @@
 import express, { type ErrorRequestHandler } from 'express';
 import multer from 'multer';
 import { join } from 'node:path';
-import { config, isProd, isTest } from './config.js';
+import { config, isHttps, isProd, isTest } from './config.js';
 import { q } from './db/index.js';
 import { html, empty } from './lib/html.js';
 import { AppError, notFound } from './lib/errors.js';
@@ -29,10 +29,10 @@ export function createApp() {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-    if (isProd) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    if (isHttps) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     next();
   });
-  if (isProd) app.use((req, res, next) => (req.secure ? next() : res.redirect(301, 'https://' + req.headers.host + req.originalUrl)));
+  if (isHttps) app.use((req, res, next) => (req.secure || req.path === '/saglik' ? next() : res.redirect(301, config.baseUrl + req.originalUrl)));
 
   app.use('/static', express.static(join(config.root, 'public'), { maxAge: isProd ? '7d' : 0, index: false }));
   if (!isTest) app.use(apiRateLimit(600));
