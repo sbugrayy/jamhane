@@ -30,6 +30,11 @@
   });
   if (cds.length) { tick(); setInterval(tick, 1000); }
 
+  // Sayfa geçişi için tıklanan noktayı hatırla (iris bu noktadan açılır)
+  const vtPoint = (x, y) => { try { sessionStorage.setItem('jh-vt', JSON.stringify({ x: Math.round(x), y: Math.round(y), t: Date.now() })); } catch {} };
+  document.addEventListener('click', (e) => { if (e.target.closest('a[href], button')) vtPoint(e.clientX, e.clientY); }, true);
+  document.addEventListener('submit', (e) => { const r = (e.submitter || e.target).getBoundingClientRect(); vtPoint(r.left + r.width / 2, r.top + r.height / 2); }, true);
+
   // Kritik işlem onayları
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-confirm]');
