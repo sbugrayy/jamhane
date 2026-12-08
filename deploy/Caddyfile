@@ -1,10 +1,22 @@
-# HTTP isteklerini HTTPS'e yönlendirme ve sertifika alma/yenileme Caddy tarafından otomatik yapılır.
+# HTTPS'i Caddy sonlandırır; sertifika alma ve yenileme otomatiktir.
+# Doğrulama yalnızca 443 üzerinden (TLS-ALPN-01) yapılır: sunucuda 80 portunu nginx gibi başka bir
+# servis kullanıyor olsa da sertifika alınabilir.
+(sertifika) {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+}
+
 {$APP_DOMAIN} {
+	import sertifika
 	encode zstd gzip
 	reverse_proxy app:4000
 }
 
 {$GAMES_DOMAIN} {
+	import sertifika
 	encode zstd gzip
 	reverse_proxy app:4001
 }
