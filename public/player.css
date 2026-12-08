@@ -1,0 +1,161 @@
+/* JAMHANE oyun kabini.
+   Ekranı çevreleyen koyu kabin tek cesur öğe; geri kalan her şey sayfanın milimetrik düzenine uyar.
+
+   Uyarlanan Uiverse.io bileşenleri (MIT Lisansı):
+   - .btn-insert  ← "Start" butonu, Smit-Prajapati (uiverse.io/Smit-Prajapati/lazy-cow-47)
+                    Neon ızgara zemini ve radyal parıltı JAMHANE altın rengine uyarlandı.
+   - .btn-bracket ← "GAME ON" butonu, Cevorob (uiverse.io/Cevorob/serious-shrimp-82)
+                    Köşe parantezi kırpma efekti kabin paneli renklerine ve klavye odağına uyarlandı.
+   Her iki bileşen de MIT lisansıyla yayımlanmıştır: telif bildirimi yazarlarına aittir. */
+
+.cab {
+  --cab: #1b1f3b; --cab-2: #262b52; --cab-3: #3a4178; --gold: #ffc21a; --scr: #05060f;
+  position: relative; margin: 0 0 1.6rem; padding: 0 clamp(.6rem, 2vw, 1.2rem) clamp(.8rem, 2vw, 1.1rem);
+  background: var(--cab); color: #e9ebff; border: 3px solid #0d0f22; border-radius: 26px 26px 18px 18px;
+  box-shadow: 6px 6px 0 #0d0f22, inset 0 0 0 3px var(--cab-2);
+}
+
+/* Çatı panosu (marquee) */
+.cab-marquee {
+  position: relative; display: flex; align-items: baseline; gap: .9rem; flex-wrap: wrap;
+  margin: 0 calc(-1 * clamp(.6rem, 2vw, 1.2rem)) 1rem; padding: 1.2rem clamp(1rem, 3vw, 1.6rem) .9rem;
+  background: var(--team); border-radius: 22px 22px 0 0; border-bottom: 3px solid #0d0f22;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / .18), transparent 60%);
+}
+.cab-title { font-family: var(--fp); font-weight: 400; font-size: clamp(1.25rem, 3.4vw, 2rem); line-height: 1.1; color: #fff; text-shadow: 3px 3px 0 #0d0f22; }
+.cab-team { color: #fff; opacity: .9; font-size: var(--step--1); }
+.cab-bulbs {
+  position: absolute; left: 14px; right: 14px; top: 6px; height: 6px;
+  background: radial-gradient(circle, var(--gold) 0 2.2px, transparent 2.8px) 0 0 / 16px 6px repeat-x;
+  animation: bulbs 1.1s steps(2) infinite;
+}
+@keyframes bulbs { 50% { background-position: 8px 0; } }
+
+/* Ekran çerçevesi ve ekran */
+.cab-bezel { padding: clamp(.5rem, 1.6vw, .9rem); background: #0d0f22; border-radius: 18px; box-shadow: inset 0 0 0 2px var(--cab-3); }
+.cab-screen { position: relative; aspect-ratio: 16 / 10; background: var(--scr); border-radius: 12px; overflow: hidden; isolation: isolate; }
+.cab-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--scr); }
+.cab-screen iframe[hidden] { display: none; }
+
+.cab-crt { position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: inherit;
+  background:
+    repeating-linear-gradient(180deg, rgb(0 0 0 / .22) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 50% 50%, transparent 62%, rgb(0 0 0 / .55) 100%);
+  mix-blend-mode: multiply; transition: opacity .2s; }
+.cab.no-crt .cab-crt { opacity: 0; }
+
+/* Ekran üstü katmanlar: bekleme, yükleniyor, duraklatıldı, oyun bitti */
+.cab-attract, .cab-loading, .cab-paused, .cab-over {
+  position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: .9rem; text-align: center; padding: 1rem;
+}
+.cab-attract[hidden], .cab-loading[hidden], .cab-paused[hidden], .cab-over[hidden] { display: none; }
+.cab-attract {
+  background:
+    radial-gradient(60% 55% at 50% 45%, color-mix(in oklab, var(--team) 38%, transparent), transparent 70%),
+    linear-gradient(rgb(255 194 26 / .07) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgb(255 194 26 / .07) 1px, transparent 1px) 0 0 / 22px 22px,
+    var(--scr);
+}
+.cab-paused, .cab-over { background: rgb(5 6 15 / .82); backdrop-filter: blur(2px); }
+.cab-over { pointer-events: none; animation: fadeout 2.4s forwards; }
+@keyframes fadeout { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.cab-coin { margin: 0; font-family: var(--fp); color: var(--gold); font-size: var(--step--1); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.cab-big { margin: 0; font-family: var(--fp); font-size: clamp(1.4rem, 5vw, 3rem); line-height: 1.05; color: #fff; text-shadow: 4px 4px 0 var(--team); max-width: 16ch; }
+.cab-press { margin: 0; font-size: var(--step--1); color: #9aa0cc; }
+.cab-loading { background: var(--scr); color: #b2b7da; font-family: var(--fp); font-size: var(--step--1); }
+.cab-loading p { margin: 0; }
+
+/* Piksel yükleyici: dört kare sırayla zıplar */
+.pixload { display: flex; gap: 8px; }
+.pixload i { width: 14px; height: 14px; background: var(--gold); box-shadow: 3px 3px 0 var(--team); animation: hop .9s steps(3) infinite; }
+.pixload i:nth-child(2) { animation-delay: .15s; } .pixload i:nth-child(3) { animation-delay: .3s; } .pixload i:nth-child(4) { animation-delay: .45s; }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px); } }
+
+/* --- .btn-insert: Smit-Prajapati'nin "Start" butonundan uyarlandı (MIT) --- */
+.btn-insert {
+  --main: var(--gold); --main-bg: rgb(255 194 26 / .3); --pattern: rgb(255 194 26 / .09);
+  cursor: pointer; font-family: var(--fp); font-size: clamp(1rem, 2.6vw, 1.35rem); letter-spacing: .3rem; color: var(--main);
+  padding: .9rem 2.2rem .9rem 2.5rem; border: 2px solid transparent;
+  background:
+    radial-gradient(circle, var(--main-bg) 0%, transparent 95%),
+    linear-gradient(var(--pattern) 1px, transparent 1px),
+    linear-gradient(to right, var(--pattern) 1px, transparent 1px);
+  background-size: cover, 15px 15px, 15px 15px; background-position: center;
+  border-image: radial-gradient(circle, var(--main) 0%, transparent 100%) 1;
+  border-width: 2px 0; text-shadow: 0 0 12px rgb(255 194 26 / .6);
+  transition: background-size .2s ease-in-out, letter-spacing .2s ease-in-out;
+}
+.btn-insert:hover { background-size: cover, 10px 10px, 10px 10px; letter-spacing: .38rem; }
+.btn-insert:active { filter: hue-rotate(250deg); }
+.btn-insert:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+/* Skor göstergesi */
+.cab-hud {
+  display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; align-items: center; margin: .9rem .2rem .2rem;
+  font-family: var(--fp); font-size: var(--step--1); color: #9aa0cc;
+}
+.cab-hud output { color: var(--gold); margin-left: .35rem; font-variant-numeric: tabular-nums; }
+.cab-p1 { padding: .15rem .55rem; border-radius: 6px; background: var(--cab-2); color: #e9ebff; }
+.cab[data-mode="playing"] .cab-p1 { background: var(--go, #19b37a); color: #0d0f22; }
+.cab[data-mode="paused"] .cab-p1 { background: var(--gold); color: #0d0f22; }
+
+/* Kontrol paneli */
+.cab-deck { display: flex; flex-wrap: wrap; gap: .7rem; margin: .9rem 0 .4rem; }
+
+/* --- .btn-bracket: Cevorob'un "GAME ON" butonundan uyarlandı (MIT) --- */
+.btn-bracket {
+  --face: var(--cab-2); --edge: #e9ebff;
+  position: relative; height: 44px; padding: 0 20px; border: 2px solid var(--edge); background: var(--face); color: #e9ebff;
+  user-select: none; white-space: nowrap; transition: transform .05s linear; font: inherit; font-size: var(--step--1); cursor: pointer;
+}
+.btn-bracket::before, .btn-bracket::after { content: ""; position: absolute; background: var(--face); transition: all .2s linear; }
+.btn-bracket::before { width: calc(100% + 6px); height: calc(100% - 16px); top: 8px; left: -3px; }
+.btn-bracket::after { width: calc(100% - 16px); height: calc(100% + 6px); top: -3px; left: 8px; }
+.btn-bracket:hover::before, .btn-bracket:focus-visible::before { height: calc(100% - 28px); top: 14px; }
+.btn-bracket:hover::after, .btn-bracket:focus-visible::after { width: calc(100% - 28px); left: 14px; }
+.btn-bracket:active { transform: scale(.95); }
+.btn-bracket:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
+.btn-bracket span { position: relative; z-index: 1; font-weight: 600; }
+.btn-bracket[aria-pressed="true"] { --edge: var(--gold); }
+.btn-bracket[aria-pressed="true"] span { color: var(--gold); }
+.btn-bracket-go { --edge: var(--gold); }
+.btn-bracket:disabled { opacity: .4; cursor: not-allowed; }
+.btn-bracket:disabled::before, .btn-bracket:disabled::after { transition: none; }
+.btn-bracket:disabled:hover::before { height: calc(100% - 16px); top: 8px; }
+.btn-bracket:disabled:hover::after { width: calc(100% - 16px); left: 8px; }
+
+/* Tuş kılavuzu */
+.cab-keys { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .6rem; color: #9aa0cc; font-size: var(--step--1); }
+.cab-keys > span { margin-right: .3rem; }
+.cab-keys kbd {
+  min-width: 2.1em; padding: .25em .55em; text-align: center; font-family: var(--fp); font-size: .8rem; color: #0d0f22;
+  background: #e9ebff; border-radius: 6px; box-shadow: 0 3px 0 #8188b3;
+}
+.cab-keys small { flex-basis: 100%; margin-top: .3rem; }
+.cab-note { margin: .7rem 0 0; color: #8188b3; font-size: .8rem; }
+
+/* Sinema modu: kabin sayfanın ortasında büyür, çevresi kararır */
+body.theater { overflow: hidden; }
+body.theater .cab { position: fixed; z-index: 50; inset: 2vh 50%; width: min(96vw, calc(78vh * 1.6 + 4rem)); transform: translateX(-50%); overflow: auto; margin: 0; max-height: 96vh; }
+body.theater::after { content: ""; position: fixed; inset: 0; z-index: 40; background: rgb(5 6 15 / .88); }
+
+/* Tam ekran: yalnızca kabin görünür, ekran pencereyi doldurur */
+.cab:fullscreen { border-radius: 0; border: 0; padding: 1rem; display: flex; flex-direction: column; overflow: auto; }
+.cab:fullscreen .cab-marquee { border-radius: 0; }
+.cab:fullscreen .cab-bezel { flex: 1; display: grid; place-items: center; min-height: 0; }
+.cab:fullscreen .cab-screen { height: 100%; max-height: calc(100vh - 13rem); width: auto; max-width: 100%; }
+.cab:fullscreen .cab-keys, .cab:fullscreen .cab-note { display: none; }
+
+@media (max-width: 560px) {
+  .btn-bracket { height: 40px; padding: 0 14px; }
+  .cab-marquee { gap: .3rem .9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cab-bulbs, .cab-coin, .pixload i { animation: none; }
+  .cab-over { animation: none; }
+  .btn-insert, .btn-bracket::before, .btn-bracket::after { transition: none; }
+}
+
+/* Silkscreen yalnızca büyük harf Türkçe glifleri içerir: piksel yazılar Türkçe kurallarıyla büyütülür (ı→I, i→İ). */
+.cab-title, .cab-big, .cab-coin, .cab-hud, .cab-loading, .btn-insert, .cab-keys kbd { text-transform: uppercase; }

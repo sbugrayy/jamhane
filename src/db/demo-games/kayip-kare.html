@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kayıp Kare</title>
+<style>html,body{margin:0;height:100%;background:#14162b;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain;image-rendering:pixelated}</style>
+<canvas id="c" width="320" height="200"></canvas>
+<script>
+// JAMHANE kabin köprüsü: skor gönder, duraklat/devam et mesajlarını dinle.
+const JH = { paused: false, score: (n) => parent.postMessage({ type: 'jamhane:score', score: n }, '*'), over: (n) => parent.postMessage({ type: 'jamhane:over', score: n }, '*') };
+addEventListener('message', (e) => { if (e.source !== parent || !e.data) return; if (e.data.type === 'jamhane:pause') JH.paused = true; if (e.data.type === 'jamhane:resume') JH.paused = false; });
+
+const c = document.getElementById('c'), x = c.getContext('2d'), W = 320, H = 200, k = {};
+addEventListener('keydown', (e) => { k[e.key.toLowerCase()] = 1; if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault(); });
+addEventListener('keyup', (e) => { k[e.key.toLowerCase()] = 0; });
+let p, holes, score = 0, level = 1, time, t = 0, parts = [], flash = 0;
+
+function newLevel() {
+  p = { x: W / 2, y: H / 2 };
+  holes = Array.from({ length: 3 + level }, () => ({ x: 20 + Math.random() * (W - 40), y: 30 + Math.random() * (H - 50), a: Math.random() * 6 }));
+  time = Math.max(8, 22 - level) * 60;
+}
+newLevel();
+
+function step() {
+  if (JH.paused) return;
+  t++; time--;
+  const s = 1.7;
+  if (k.arrowleft || k.a) p.x -= s; if (k.arrowright || k.d) p.x += s;
+  if (k.arrowup || k.w) p.y -= s; if (k.arrowdown || k.s) p.y += s;
+  p.x = Math.max(6, Math.min(W - 6, p.x)); p.y = Math.max(20, Math.min(H - 6, p.y));
+  holes = holes.filter((h) => {
+    if (Math.abs(h.x - p.x) < 9 && Math.abs(h.y - p.y) < 9) {
+      score += 10 * level; JH.score(score);
+      for (let i = 0; i < 10; i++) parts.push({ x: h.x, y: h.y, vx: (Math.random() - .5) * 3, vy: (Math.random() - .5) * 3, l: 30 });
+      return false;
+    }
+    h.a += .03; return true;
+  });
+  if (!holes.length) { score += Math.ceil(time / 60) * 5; JH.score(score); level++; flash = 20; newLevel(); }
+  if (time <= 0) { JH.over(score); score = 0; level = 1; JH.score(0); newLevel(); }
+  parts.forEach((q) => { q.x += q.vx; q.y += q.vy; q.l--; }); parts = parts.filter((q) => q.l > 0);
+  if (flash) flash--;
+}
+
+function draw() {
+  x.fillStyle = '#14162b'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#22264a'; x.lineWidth = 1;
+  for (let i = 0; i <= W; i += 16) { x.beginPath(); x.moveTo(i + .5, 16); x.lineTo(i + .5, H); x.stroke(); }
+  for (let j = 16; j <= H; j += 16) { x.beginPath(); x.moveTo(0, j + .5); x.lineTo(W, j + .5); x.stroke(); }
+  // eksik kareler: dönen kesik çizgili boşluklar
+  x.setLineDash([3, 2]); x.strokeStyle = '#ffc21a';
+  holes.forEach((h) => { x.save(); x.translate(h.x, h.y); x.rotate(h.a); x.strokeRect(-6, -6, 12, 12); x.restore(); });
+  x.setLineDash([]);
+  parts.forEach((q) => { x.fillStyle = q.l > 15 ? '#ffc21a' : '#6c3cf0'; x.fillRect(q.x, q.y, 2, 2); });
+  // oyuncu: tamamlanmayı bekleyen mor kare
+  x.fillStyle = '#0d0f22'; x.fillRect(p.x - 6, p.y - 5, 14, 14);
+  x.fillStyle = '#6c3cf0'; x.fillRect(p.x - 7, p.y - 7, 14, 14);
+  x.fillStyle = '#fff'; x.fillRect(p.x - 3 + (k.arrowright ? 2 : k.arrowleft ? -2 : 0), p.y - 3, 3, 3); x.fillRect(p.x + 2 + (k.arrowright ? 2 : k.arrowleft ? -2 : 0), p.y - 3, 3, 3);
+  // üst bilgi çubuğu
+  x.fillStyle = '#0d0f22'; x.fillRect(0, 0, W, 16);
+  x.fillStyle = '#e9ebff'; x.font = '8px monospace'; x.textBaseline = 'middle';
+  x.fillText('BÖLÜM ' + level, 6, 8); x.fillText('KARE ' + score, 70, 8);
+  const tw = 120 * Math.max(0, time) / (Math.max(8, 22 - level) * 60);
+  x.fillStyle = '#2c3160'; x.fillRect(W - 126, 5, 120, 6);
+  x.fillStyle = time < 180 ? '#f0433a' : '#19b37a'; x.fillRect(W - 126, 5, tw, 6);
+  if (flash) { x.fillStyle = 'rgba(255,194,26,' + flash / 40 + ')'; x.fillRect(0, 0, W, H); }
+}
+(function loop() { step(); draw(); requestAnimationFrame(loop); })();
+JH.score(0);
+</script>
+</html>
