@@ -435,6 +435,12 @@ member.post('/takim/:id/final/:vid', (req, res) => {
 });
 
 /* ---------- Jüri ---------- */
+// Jüri listesindeki durum etiketi: genel STATUS_TR'deki 'pending' hakediş için ("Ödeme bekliyor"), burada anlamsız.
+const juryChip = (status: string | null) => {
+  const [cls, label] = status === 'submitted' ? ['done', 'Onaylandı'] : status === 'draft' ? ['doing', 'Taslak'] : ['open', 'Bekliyor'];
+  return html`<span class="chip chip-${cls}">${label}</span>`;
+};
+
 member.get('/juri/:eventId', (req, res) => {
   const eid = intParam(req.params.eventId);
   assertEventRole(req, eid, 'jury');
@@ -443,7 +449,7 @@ member.get('/juri/:eventId', (req, res) => {
   const done = games.filter((g) => g.status === 'submitted').length;
   page(req, res, 'Jüri', html`<a class="back" href="/panel">Panelim</a><h1>Jüri değerlendirmesi</h1>
     <div class="hud-row"><div><b>${done}/${games.length}</b><span>tamamlanan</span></div></div>${meter(done, games.length || 1, 'İlerleme')}
-    <div class="games">${games.map((g) => html`<a class="game-card" href="/juri/oyun/${g.id}" style="--team:${g.color}"><b>${g.title}</b><span>${g.team}</span>${chip(g.status ?? 'pending')}</a>`)}</div>
+    <div class="games">${games.map((g) => html`<a class="game-card" href="/juri/oyun/${g.id}" style="--team:${g.color}"><b>${g.title}</b><span>${g.team}</span>${juryChip(g.status)}</a>`)}</div>
     ${games.length ? '' : empty('Henüz jüriye sunulmuş oyun yok.')}`, { theme: themeOf(eid) });
 });
 member.get('/juri/oyun/:id', (req, res) => {
