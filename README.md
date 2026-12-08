@@ -39,9 +39,11 @@ Demo hesaplarının hepsinin parolası `Jamhane2026!` (yalnızca sentetik seed v
 | `egitmen@jamhane.test`, `yardimci@jamhane.test` | Eğitmen / yardımcı eğitmen |
 | `juri@jamhane.test` | Jüri |
 | `p5@ogr.balikesir.edu.tr` | Katılımcı (2025'te ve 2026 jam takımında) |
-| `p11@ogr.balikesir.edu.tr` | 2027 başvuru sahibi, 2025'te reddedilmiş |
+| `p12@ogr.balikesir.edu.tr` | 2025'te reddedilmiş, 2026'ya katılmış, 2027'ye başvurmuş |
 
 Örnek etkinlikler: **Kış Jam 2027** (başvuru açık), **Game Jam 2026** (yarışma aşamasında, tema açıklanmış, teslim sürüyor), **Oyun Kampı 2025** (tamamlanmış ve arşivlenmiş), **Bahar Kampı 2027** (taslak, yalnızca organizatör ön izler).
+
+Sunumda hangi hesapla neye tıklanacağını adım adım anlatan rehber: [docs/DEMO.md](docs/DEMO.md).
 
 ### Ortam değişkenleri
 
