@@ -97,6 +97,8 @@ export function themeStyle(t?: Theme | null): string {
   return `--brand:${c(t.primary_color, '#6c3cf0')};--accent:${c(t.accent_color, '#ffc21a')};--paper-ev:${c(t.bg_color, '#eef2f7')};--font-display:'${font}';`;
 }
 
+const DEFAULT_DESCRIPTION = 'Balıkesir Üniversitesi oyun geliştirme kampı ve game jam platformu: başvuru, eğitim kampı, takımlar, jam teslimi, jüri ve oyun arşivi.';
+
 export interface LayoutCtx {
   title: string;
   user?: { id: number; name: string; is_admin: number } | null;
@@ -105,6 +107,7 @@ export interface LayoutCtx {
   theme?: Theme | null;
   unread?: number;
   bodyClass?: string;
+  description?: string;
 }
 
 export function layout(ctx: LayoutCtx, body: Safe): string {
@@ -115,10 +118,13 @@ export function layout(ctx: LayoutCtx, body: Safe): string {
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${ctx.title} | JAMHANE</title>
+<meta name="description" content="${ctx.description ?? DEFAULT_DESCRIPTION}">
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${fontsUrl}">
+<link rel="preload" as="style" href="${fontsUrl}" data-fonts>
+<noscript><link rel="stylesheet" href="${fontsUrl}"></noscript>
 <link rel="stylesheet" href="/static/app.css">
+${body.s.includes('data-player') ? raw('<link rel="stylesheet" href="/static/player.css">') : ''}
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <script src="/static/theme-init.js"></script>
 </head>

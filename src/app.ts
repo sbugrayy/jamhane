@@ -51,6 +51,9 @@ export function createApp() {
     res.send(readStored('public', req.params.file));
   });
 
+  app.get('/robots.txt', (_req, res) => {
+    res.type('text/plain').send(['User-agent: *', 'Disallow: /org/', 'Disallow: /panel', 'Disallow: /yonetim', 'Disallow: /takim/', 'Disallow: /juri/', 'Disallow: /dosya/', 'Allow: /', ''].join('\n'));
+  });
   app.get('/saglik', (_req, res) => { q.get('SELECT 1'); res.json({ ok: true }); });
 
   app.use(auth);

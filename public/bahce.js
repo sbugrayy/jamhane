@@ -91,6 +91,16 @@
     }
   }
 
+  // Mevsim kıyafeti: kış aylarında (veya kış etkinliği sayfasında) atkı, yaz aylarında güneş gözlüğü
+  const month = new Date().getMonth();
+  const outfit = month === 11 || month <= 1 || /kış/i.test(document.querySelector('h1')?.textContent || '') ? 'atki' : month >= 5 && month <= 7 ? 'gozluk' : '';
+  const SCARF = ['#f0433a', '#ffffff'], SHADES = '#14162b';
+  function scarf(v, x0, y, hang) {
+    for (let z = -1; z <= 4; z++) for (let dx = 0; dx < 2; dx++) v.put(x0 + dx, y, z, SCARF[(z + dx + 2) % 2]);
+    for (let i = 1; i <= 2; i++) v.put(hang, y - i, -1, SCARF[i % 2]); // sarkan uç
+  }
+  function shades(v, x, y) { for (let z = 0; z <= 3; z++) v.put(x, y, z, SHADES); v.put(x, y + 1, 0, SHADES); v.put(x, y + 1, 3, SHADES); }
+
   function catModel(o) {
     const v = V(), { fur, stripe, belly } = o;
     v.box(0, 3, 0, 8, 4, 4, (bx, by) => (by === 3 ? belly : stripe && bx % 3 === 1 && by >= 5 ? stripe : fur));
@@ -105,6 +115,7 @@
       for (let y = 0; y <= 2; y++) v.del(6, y, 0);
       v.put(7, 2, 0, fur); v.put(8, 2, 0, fur); v.put(9, 2, 0, WHITE); v.put(10, 2, 0, WHITE);
     }
+    if (outfit === 'atki') scarf(v, 6, 5, 6); else if (outfit === 'gozluk') shades(v, 10, 7);
     const tail = [];
     for (let i = 0; i < 5; i++) tail.push([-1 - i * 0.35 + Math.sin(o.tail + i * 0.8) * i * 0.45, 5 + i]);
     chain(v, tail, [1], (i) => (i === 4 && stripe ? stripe : fur));
@@ -122,6 +133,7 @@
     if (o.pant) v.put(12, 6 + hb, 1, '#ff7a9a');
     legs(v, [[8, 0, true], [8, 3, false], [1, 0, false], [1, 3, true]], 3, o.walk, fur, cream);
     if (o.mash) { v.del(8, 0, 0); } // pati kumandaya basıyor
+    if (outfit === 'atki') scarf(v, 8, 7 + hb, 8); else if (outfit === 'gozluk') shades(v, 12, 9 + hb);
     const tail = [];
     for (let i = 0; i < 4; i++) tail.push([-1 - i * 0.3 + Math.sin(o.tail) * i * 0.7, 8 + i]);
     chain(v, tail, [1, 2], (i) => (i === 3 ? cream : fur));
