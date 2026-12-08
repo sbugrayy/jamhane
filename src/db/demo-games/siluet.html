@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silüet</title>
+<style>html,body{margin:0;height:100%;background:#1a0f2e;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain;image-rendering:pixelated}</style>
+<canvas id="c" width="320" height="200"></canvas>
+<script>
+// JAMHANE kabin köprüsü
+const JH = { paused: false, score: (n) => parent.postMessage({ type: 'jamhane:score', score: n }, '*'), over: (n) => parent.postMessage({ type: 'jamhane:over', score: n }, '*') };
+addEventListener('message', (e) => { if (e.source !== parent || !e.data) return; if (e.data.type === 'jamhane:pause') JH.paused = true; if (e.data.type === 'jamhane:resume') JH.paused = false; });
+
+// Silüet: notalar çizgiye geldiğinde ←, ↓ veya → tuşuna bas. Her doğru vuruş gölge dansçıya bir poz kazandırır.
+const c = document.getElementById('c'), x = c.getContext('2d'), W = 320, H = 200;
+const KEYS = { ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 }, LANE_X = [196, 236, 276], HIT_Y = 168, COL = ['#ff7ab6', '#ffc21a', '#2a9df4'];
+let notes, score, combo, miss, beat, speed, pose, poseT, fx, ac;
+
+function reset() { notes = []; score = 0; combo = 0; miss = 0; beat = 0; speed = 1.1; pose = 1; poseT = 0; fx = []; JH.score(0); }
+reset();
+function blip(lane, good) {
+  try {
+    ac = ac || new AudioContext();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'square'; o.frequency.value = good ? [392, 523, 659][lane] : 110;
+    g.gain.setValueAtTime(.06, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .12);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .13);
+  } catch {}
+}
+addEventListener('keydown', (e) => {
+  if (!(e.key in KEYS)) return;
+  e.preventDefault();
+  if (JH.paused || e.repeat) return;
+  const lane = KEYS[e.key];
+  const n = notes.filter((m) => m.lane === lane && !m.done).sort((a, b) => Math.abs(a.y - HIT_Y) - Math.abs(b.y - HIT_Y))[0];
+  const d = n ? Math.abs(n.y - HIT_Y) : 99;
+  if (d < 14) {
+    n.done = true; combo++; score += (d < 5 ? 30 : 15) * (1 + Math.floor(combo / 10)); pose = lane; poseT = 18;
+    fx.push({ lane, l: 14, t: d < 5 ? 'TAM!' : 'İYİ' }); blip(lane, true); JH.score(score);
+  } else { combo = 0; blip(lane, false); }
+});
+
+function step() {
+  if (JH.paused) return;
+  beat++;
+  const every = Math.max(14, 34 - Math.floor(score / 400) * 2);
+  if (beat % every === 0) { notes.push({ lane: Math.random() * 3 | 0, y: -6 }); if (Math.random() < .15) notes.push({ lane: Math.random() * 3 | 0, y: -26 }); }
+  speed = 1.1 + Math.min(1.4, score / 1500);
+  notes.forEach((n) => { n.y += speed; if (!n.done && n.y > HIT_Y + 16) { n.done = true; combo = 0; miss++; fx.push({ lane: n.lane, l: 14, t: 'KAÇTI' }); } });
+  notes = notes.filter((n) => !n.done && n.y < H + 10);
+  fx.forEach((f) => f.l--); fx = fx.filter((f) => f.l > 0);
+  if (poseT) poseT--; else pose = 1;
+  if (miss >= 8) { JH.over(score); reset(); }
+}
+
+function dancer(cx, by, ps) {
+  // basit silüet: gövde + pozlara göre kol/bacak
+  x.strokeStyle = '#0a0614'; x.fillStyle = '#0a0614'; x.lineWidth = 5; x.lineCap = 'round';
+  x.beginPath(); x.arc(cx, by - 74, 8, 0, 7); x.fill();
+  x.beginPath(); x.moveTo(cx, by - 64); x.lineTo(cx, by - 30); x.stroke();
+  const arms = [[-22, -86, 20, -48], [-20, -56, 20, -56], [-20, -48, 22, -86]][ps];
+  x.beginPath(); x.moveTo(cx, by - 58); x.lineTo(cx + arms[0], by + arms[1]); x.moveTo(cx, by - 58); x.lineTo(cx + arms[2], by + arms[3]); x.stroke();
+  const legs = [[-18, 0, 10, 0], [-10, 0, 10, 0], [-10, 0, 18, 0]][ps];
+  x.beginPath(); x.moveTo(cx, by - 30); x.lineTo(cx + legs[0], by); x.moveTo(cx, by - 30); x.lineTo(cx + legs[2], by); x.stroke();
+}
+
+function draw() {
+  // gün batımı sahnesi
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b1450'); g.addColorStop(.6, '#ff7ab6'); g.addColorStop(1, '#ffc21a');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,243,196,.85)'; x.beginPath(); x.arc(86, 118, 40 + (poseT ? 2 : 0), 0, 7); x.fill();
+  x.fillStyle = '#0a0614'; x.fillRect(0, 170, 180, 30);
+  dancer(86, 170, pose);
+  // nota şeritleri
+  x.fillStyle = 'rgba(10,6,20,.55)'; x.fillRect(176, 0, 144, H);
+  LANE_X.forEach((lx, i) => {
+    x.fillStyle = 'rgba(255,255,255,.06)'; x.fillRect(lx - 14, 0, 28, H);
+    x.strokeStyle = COL[i]; x.lineWidth = 2; x.strokeRect(lx - 12, HIT_Y - 8, 24, 16);
+    x.fillStyle = COL[i]; x.font = '9px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(['←', '↓', '→'][i], lx, HIT_Y + 20);
+  });
+  notes.forEach((n) => { if (n.done) return; x.fillStyle = COL[n.lane]; x.fillRect(LANE_X[n.lane] - 11, n.y - 6, 22, 12); x.fillStyle = 'rgba(255,255,255,.5)'; x.fillRect(LANE_X[n.lane] - 11, n.y - 6, 22, 3); });
+  fx.forEach((f) => { x.fillStyle = 'rgba(255,255,255,' + f.l / 14 + ')'; x.font = '8px monospace'; x.fillText(f.t, LANE_X[f.lane], HIT_Y - 18 - (14 - f.l)); });
+  x.textAlign = 'left'; x.textBaseline = 'top'; x.fillStyle = '#fff'; x.font = '8px monospace';
+  x.fillText('SKOR ' + score, 6, 6); x.fillText('KOMBO ' + combo, 6, 16);
+  for (let i = 0; i < 8; i++) { x.fillStyle = i < 8 - miss ? '#fff3c4' : 'rgba(255,255,255,.2)'; x.fillRect(120 + i * 6, 7, 4, 4); }
+}
+(function loop() { step(); draw(); requestAnimationFrame(loop); })();
+</script>
+</html>

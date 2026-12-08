@@ -2,8 +2,9 @@
  * Sentetik demo verisi (gerçek öğrenci verisi YOKTUR). Çalıştırma: npm run seed
  * Üç etkinlik: başvurusu açık (2027), yarışma aşamasında (2026), tamamlanmış ve arşivlenmiş (2025) + bir taslak.
  */
-import { rmSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { rmSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import { config } from '../config.js';
 
@@ -18,6 +19,15 @@ migrate();
 const PW = await hashPassword('Jamhane2026!');
 const H = 3600_000, D = 24 * H;
 const at = (ms: number) => new Date(Date.now() + ms).toISOString();
+
+// Demo HTML5 oyunları (src/db/demo-games/*.html) oyun sandbox klasörüne, yüklenmiş bir sürüm gibi kurulur.
+const GAMES_SRC = join(dirname(fileURLToPath(import.meta.url)), 'demo-games');
+const installGame = (file: string) => {
+  const dir = randomBytes(12).toString('hex');
+  mkdirSync(join(DIRS.games, dir), { recursive: true });
+  writeFileSync(join(DIRS.games, dir, 'index.html'), readFileSync(join(GAMES_SRC, file)));
+  return dir;
+};
 
 // Sahte ama gerçekçi PDF (geçerli PDF imzası)
 const pdf = () => {
@@ -106,13 +116,24 @@ tx(() => {
   const t25s = ['#19b37a', '#f0433a', '#2a9df4'];
   const plan25 = planTeams(parts25, { teamCount: 3, programmers: 2, designers: 1 }, 2025);
   const games25: number[] = [];
-  const titles25 = [['Fener', 'Bulmaca platform', 'Godot'], ['Gece Bekçisi', 'Gizlilik', 'Unity'], ['Silüet', 'Ritim', 'Phaser']];
+  const titles25 = [
+    { title: 'Fener', genre: 'Hayatta kalma', engine: 'HTML5 Canvas', file: 'fener.html',
+      desc: 'Fenerinin ışığı her saniye azalıyor. Karanlıkta parlayan kıvılcımları toplayarak ışığını tazele; ışığın kenarında bekleyen gölgelere yakalanma.',
+      how: 'Ok tuşlarıyla hareket et. Boşluk ile parlama yap: biraz ışık harcar ama gölgeleri geri iter.' },
+    { title: 'Gece Bekçisi', genre: 'Gizlilik', engine: 'HTML5 Canvas', file: 'gece-bekcisi.html',
+      desc: 'Müzede mahsur kalan bir kara kedisin. Üç anahtarı topla ve kapıdan kaç; bekçinin el feneri seni görürse gece biter.',
+      how: 'Ok tuşlarıyla hareket et, Shift basılıyken sessizce yürü. Kasalar el fenerinin ışığını keser, arkalarına saklan.' },
+    { title: 'Silüet', genre: 'Ritim', engine: 'HTML5 Canvas + Web Audio', file: 'siluet.html',
+      desc: 'Gün batımında bir gölge dansçı. Notaları zamanında yakaladıkça silüet yeni bir poz alır; sekiz nota kaçırırsan perde iner.',
+      how: 'Notalar çizgiye geldiğinde ok tuşlarından ←, ↓ veya → tuşuna bas. Art arda isabet kombo çarpanını büyütür.' },
+  ];
   plan25.forEach((t, i) => {
     const tid = q.run('INSERT INTO teams(event_id, name, color, motto) VALUES (?,?,?,?)', e25, t.name, t25s[i], 'Gölgeden korkma, gölge ol.').id;
     for (const m of t.members) q.run('INSERT INTO team_members(team_id, event_id, user_id, category) VALUES (?,?,?,?)', tid, e25, m.user_id, m.category);
-    const gid = q.run(`INSERT INTO games(event_id, team_id, title, description, genre, engine, tech, instructions, published, repo_url) VALUES (?,?,?,?,?,?,?,?,1,?)`, e25, tid, titles25[i][0],
-      'Işık ve gölgeyi mekanik olarak kullanan kısa bir oyun. Oyuncu gölgesini ayrı bir karakter gibi yönetir.', titles25[i][1], titles25[i][2], 'Piksel sanat, özgün müzik', 'Ok tuşlarıyla hareket, boşluk ile gölgeye geç.', 'https://github.com/jamhane-demo/fener').id;
-    const vid = q.run('INSERT INTO game_versions(game_id, version, notes, created_by, created_at) VALUES (?,1,?,?,?)', gid, 'Jam teslimi', t.members[0].user_id, at(-354.2 * D)).id;
+    const gm = titles25[i];
+    const gid = q.run(`INSERT INTO games(event_id, team_id, title, description, genre, engine, tech, instructions, published, repo_url) VALUES (?,?,?,?,?,?,?,?,1,?)`, e25, tid, gm.title,
+      gm.desc, gm.genre, gm.engine, 'JavaScript, piksel sanat', gm.how, 'https://github.com/jamhane-demo/' + gm.file.replace('.html', '')).id;
+    const vid = q.run('INSERT INTO game_versions(game_id, version, notes, html5_dir, created_by, created_at) VALUES (?,1,?,?,?,?)', gid, 'Jam teslimi', installGame(gm.file), t.members[0].user_id, at(-354.2 * D)).id;
     q.run('UPDATE games SET final_version_id = ? WHERE id = ?', vid, gid);
     games25.push(gid);
   });
@@ -201,11 +222,9 @@ tx(() => {
     if (i < 2) {
       const gid = q.run('INSERT INTO games(event_id, team_id, title, description, genre, engine, tech, instructions) VALUES (?,?,?,?,?,?,?,?)', e26, tid, i === 0 ? 'Kayıp Kare' : 'Yarım Harita',
         'Her bölümde bir şey eksik: bazen zemin, bazen ışık, bazen sen. Eksik parçayı bulup yerine koyarak ilerle.', i === 0 ? 'Bulmaca' : 'Keşif', i === 0 ? 'HTML5 Canvas' : 'Godot', 'JavaScript, Aseprite',
-        'Ok tuşları ile hareket et, kareleri topla. Tüm kareleri toplayınca bölüm biter.').id;
+        'Ok tuşları ya da WASD ile hareket et, süre bitmeden eksik kareleri topla. Tüm kareleri toplayınca bölüm biter; kalan süre bonus puan olur.').id;
       if (i === 0) {
-        const dir = randomBytes(12).toString('hex');
-        mkdirSync(join(DIRS.games, dir), { recursive: true });
-        writeFileSync(join(DIRS.games, dir, 'index.html'), demoGame());
+        const dir = installGame('kayip-kare.html');
         const vid = q.run('INSERT INTO game_versions(game_id, version, notes, html5_dir, created_by, created_at) VALUES (?,1,?,?,?,?)', gid, 'İlk oynanabilir sürüm', dir, t.members[0].user_id, at(-6 * H)).id;
         q.run('UPDATE games SET final_version_id = ? WHERE id = ?', vid, gid);
       } else q.run('INSERT INTO game_versions(game_id, version, notes, created_by, created_at) VALUES (?,1,?,?,?)', gid, 'Prototip', t.members[0].user_id, at(-3 * H));
@@ -241,19 +260,3 @@ tx(() => {
 
 console.log('Demo verisi yüklendi. Tüm demo hesaplarının parolası: Jamhane2026!');
 db.close();
-
-/* Sandbox'ta çalışan küçük demo HTML5 oyun */
-function demoGame() { return `<!doctype html><html lang="tr"><meta charset="utf-8"><title>Kayıp Kare</title>
-<style>html,body{margin:0;height:100%;background:#1b1f3b;display:grid;place-items:center;font:14px system-ui;color:#fff}canvas{image-rendering:pixelated;border:3px solid #ffc21a;border-radius:8px;max-width:100%}</style>
-<canvas id="c" width="480" height="300"></canvas><p>Ok tuşları: hareket. Eksik kareleri topla.</p>
-<script>
-const c=document.getElementById('c'),x=c.getContext('2d');let p={x:40,y:150},k={},s=0,items=[];
-function reset(){items=Array.from({length:6},()=>({x:40+Math.random()*400,y:30+Math.random()*240}))}reset();
-onkeydown=e=>k[e.key]=1;onkeyup=e=>k[e.key]=0;
-(function f(){if(k.ArrowLeft)p.x-=3;if(k.ArrowRight)p.x+=3;if(k.ArrowUp)p.y-=3;if(k.ArrowDown)p.y+=3;
-p.x=Math.max(8,Math.min(472,p.x));p.y=Math.max(8,Math.min(292,p.y));
-items=items.filter(i=>{if(Math.hypot(i.x-p.x,i.y-p.y)<16){s++;return false}return true});if(!items.length)reset();
-x.fillStyle='#1b1f3b';x.fillRect(0,0,480,300);x.strokeStyle='#2c3160';for(let i=0;i<480;i+=20){x.beginPath();x.moveTo(i,0);x.lineTo(i,300);x.stroke()}for(let j=0;j<300;j+=20){x.beginPath();x.moveTo(0,j);x.lineTo(480,j);x.stroke()}
-x.fillStyle='#ffc21a';items.forEach(i=>x.strokeRect(i.x-7,i.y-7,14,14));items.forEach(i=>{x.strokeStyle='#ffc21a';x.strokeRect(i.x-7,i.y-7,14,14)});
-x.fillStyle='#6c3cf0';x.fillRect(p.x-8,p.y-8,16,16);x.fillStyle='#fff';x.font='16px monospace';x.fillText('KARE: '+s,10,20);requestAnimationFrame(f)})();
-</script></html>`; }

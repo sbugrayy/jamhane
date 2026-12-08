@@ -8,6 +8,7 @@ import { ah, page, flash, verifyCsrf, requireLogin, eventRoles, assertEventRole,
 import { memUpload, storeFile, readStored, extractGameZip } from '../lib/files.js';
 import { v, nowIso } from '../lib/validate.js';
 import { config } from '../config.js';
+import { gamePlayer } from '../lib/player.js';
 import { badRequest, forbidden, notFound } from '../lib/errors.js';
 import { audit } from '../lib/security.js';
 import { respond } from '../services/selection.js';
@@ -446,9 +447,11 @@ member.get('/juri/:eventId', (req, res) => {
     ${games.length ? '' : empty('Henüz jüriye sunulmuş oyun yok.')}`, { theme: themeOf(eid) });
 });
 member.get('/juri/oyun/:id', (req, res) => {
-  const g = q.get('SELECT g.*, t.name team FROM games g JOIN teams t ON t.id = g.team_id WHERE g.id = ?', intParam(req.params.id));
+  const g = q.get('SELECT g.*, t.name team, t.color FROM games g JOIN teams t ON t.id = g.team_id WHERE g.id = ?', intParam(req.params.id));
   if (!g) throw notFound();
   assertEventRole(req, g.event_id, 'jury');
+  // Jüri, takımın kesinleştirdiği (yoksa en son) sürümü oynar.
+  const ver = q.get('SELECT * FROM game_versions WHERE id = ?', g.final_version_id ?? 0) ?? q.get('SELECT * FROM game_versions WHERE game_id = ? ORDER BY version DESC LIMIT 1', g.id);
   const crit = q.all(`SELECT * FROM criteria WHERE event_id = ? AND scope = 'jury' ORDER BY weight DESC`, g.event_id);
   // Jüri yalnızca KENDİ puanlarını görür/düzenler.
   const mine = new Map(q.all('SELECT criterion_id, score FROM jury_scores WHERE game_id = ? AND jury_id = ?', g.id, req.user!.id).map((s) => [s.criterion_id, s.score]));
@@ -456,6 +459,7 @@ member.get('/juri/oyun/:id', (req, res) => {
   const locked = rev?.status === 'submitted';
   page(req, res, 'Değerlendir: ' + g.title, html`<a class="back" href="/juri/${g.event_id}">Jüri listesi</a>
     <h1>${g.title}</h1><p class="lede">${g.team}. <a href="/oyun/${g.id}" target="_blank">Oyun sayfasını aç</a></p>
+    ${ver?.html5_dir ? gamePlayer(g, ver.html5_dir) : ''}
     ${locked ? html`<p class="flash flash-info">Bu değerlendirmeyi ${fmtDate(rev.submitted_at)} tarihinde onayladın; artık değiştirilemez.</p>` : ''}
     <form method="post" class="panel score-form">${csrfField(req.csrf)}
       ${crit.map((c) => html`<div class="field score"><label for="c${c.id}">${c.name} <small>ağırlık %${c.weight}</small></label>

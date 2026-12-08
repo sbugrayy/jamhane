@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fener</title>
+<style>html,body{margin:0;height:100%;background:#05060f;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain;image-rendering:pixelated}</style>
+<canvas id="c" width="320" height="200"></canvas>
+<script>
+// JAMHANE kabin köprüsü
+const JH = { paused: false, score: (n) => parent.postMessage({ type: 'jamhane:score', score: n }, '*'), over: (n) => parent.postMessage({ type: 'jamhane:over', score: n }, '*') };
+addEventListener('message', (e) => { if (e.source !== parent || !e.data) return; if (e.data.type === 'jamhane:pause') JH.paused = true; if (e.data.type === 'jamhane:resume') JH.paused = false; });
+
+// Fener: ışığın azalıyor. Kıvılcımları topla, gölgelerden kaç; Boşluk ile parlama yap (ışık harcar, gölgeleri iter).
+const c = document.getElementById('c'), x = c.getContext('2d'), W = 320, H = 200, k = {};
+addEventListener('keydown', (e) => { if (!k[e.key]) k[e.key] = 2; if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault(); });
+addEventListener('keyup', (e) => { k[e.key] = 0; });
+const rnd = (a, b) => a + Math.random() * (b - a);
+let p, light, sparks, shades, score, t, burst, hurt;
+
+function reset() {
+  p = { x: W / 2, y: H / 2 }; light = 100; score = 0; t = 0; burst = 0; hurt = 0;
+  sparks = Array.from({ length: 4 }, spark);
+  shades = Array.from({ length: 3 }, shade);
+  JH.score(0);
+}
+function spark() { return { x: rnd(16, W - 16), y: rnd(16, H - 16), ph: rnd(0, 6) }; }
+function shade() { const e = Math.random() * 4 | 0; return { x: e % 2 ? rnd(0, W) : (e ? W + 10 : -10), y: e % 2 ? (e > 2 ? H + 10 : -10) : rnd(0, H), v: rnd(.35, .55) }; }
+reset();
+
+function step() {
+  if (JH.paused) return;
+  t++;
+  const sp = 1.5;
+  if (k.ArrowLeft) p.x -= sp; if (k.ArrowRight) p.x += sp; if (k.ArrowUp) p.y -= sp; if (k.ArrowDown) p.y += sp;
+  p.x = Math.max(6, Math.min(W - 6, p.x)); p.y = Math.max(6, Math.min(H - 6, p.y));
+  if (k[' '] === 2 && light > 15) { burst = 24; light -= 12; }
+  if (k[' ']) k[' '] = 1;
+  light -= .045 + score * .0004;
+  const R = 22 + light * .62 + burst * 2;
+  sparks.forEach((s, i) => {
+    s.ph += .1;
+    if (Math.hypot(s.x - p.x, s.y - p.y) < 9) { score++; light = Math.min(100, light + 18); sparks[i] = spark(); JH.score(score); if (score % 5 === 0) shades.push(shade()); }
+  });
+  shades.forEach((g) => {
+    const d = Math.hypot(p.x - g.x, p.y - g.y) || 1;
+    // gölgeler ışığın kenarında yavaşlar, parlamada geri kaçar
+    const scared = burst ? -2.2 : d < R * .55 ? .35 : 1;
+    g.x += (p.x - g.x) / d * g.v * scared; g.y += (p.y - g.y) / d * g.v * scared;
+    if (d < 8 && !hurt) { light -= 25; hurt = 40; }
+  });
+  if (burst) burst--; if (hurt) hurt--;
+  if (light <= 0) { JH.over(score); reset(); }
+}
+
+function draw() {
+  const R = 22 + light * .62 + burst * 2;
+  x.fillStyle = '#121633'; x.fillRect(0, 0, W, H);
+  // taş zemin
+  for (let i = 0; i < W; i += 20) for (let j = 0; j < H; j += 20) { x.fillStyle = (i + j) % 40 ? '#171b3d' : '#151938'; x.fillRect(i + 1, j + 1, 18, 18); }
+  sparks.forEach((s) => { const r = 2 + Math.sin(s.ph) ; x.fillStyle = '#ffc21a'; x.fillRect(s.x - r, s.y - r, r * 2, r * 2); x.fillStyle = '#fff3c4'; x.fillRect(s.x - 1, s.y - 1, 2, 2); });
+  shades.forEach((g) => { x.fillStyle = '#05060f'; x.beginPath(); x.arc(g.x, g.y, 7, Math.PI, 0); x.lineTo(g.x + 7, g.y + 7); x.lineTo(g.x, g.y + 4); x.lineTo(g.x - 7, g.y + 7); x.fill(); x.fillStyle = '#f0433a'; x.fillRect(g.x - 3, g.y - 2, 2, 2); x.fillRect(g.x + 1, g.y - 2, 2, 2); });
+  // oyuncu ve fener
+  x.fillStyle = hurt % 8 > 3 ? '#f0433a' : '#e9ebff'; x.fillRect(p.x - 4, p.y - 6, 8, 11);
+  x.fillStyle = '#ffc21a'; x.fillRect(p.x + 4, p.y - 2, 3, 4);
+  // karanlık: fenerin çevresi dışı
+  const gr = x.createRadialGradient(p.x, p.y, R * .25, p.x, p.y, R);
+  gr.addColorStop(0, 'rgba(255,194,26,0.06)'); gr.addColorStop(.7, 'rgba(5,6,15,0.55)'); gr.addColorStop(1, 'rgba(5,6,15,0.97)');
+  x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  // ışık göstergesi
+  x.fillStyle = '#0d0f22'; x.fillRect(6, 6, 82, 8);
+  x.fillStyle = light < 25 ? '#f0433a' : '#ffc21a'; x.fillRect(7, 7, Math.max(0, light) * .8, 6);
+  x.fillStyle = '#e9ebff'; x.font = '8px monospace'; x.textBaseline = 'top'; x.fillText('KIVILCIM ' + score, W - 76, 6);
+}
+(function loop() { step(); draw(); requestAnimationFrame(loop); })();
+</script>
+</html>

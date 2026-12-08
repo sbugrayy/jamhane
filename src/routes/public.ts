@@ -5,6 +5,7 @@ import { ah, page, flash, verifyCsrf, eventRoles, requireLogin } from '../lib/ht
 import { memUpload, storeFile } from '../lib/files.js';
 import { v } from '../lib/validate.js';
 import { config } from '../config.js';
+import { gamePlayer } from '../lib/player.js';
 import { badRequest, conflict, notFound } from '../lib/errors.js';
 import { enqueueMail, TEMPLATES } from '../lib/mail.js';
 import { audit, randomToken, sha256 } from '../lib/security.js';
@@ -274,9 +275,7 @@ pub.get('/oyun/:id', (req, res) => {
     <a class="back" href="/e/${g.slug}">${g.ev_name}</a>
     <header class="game-head" style="--team:${g.color}"><h1>${g.title}</h1><p>${g.team} takımının oyunu. ${g.genre}${g.engine ? `, ${g.engine}` : ''}</p>
       ${!g.published ? html`<span class="chip chip-draft">Yayında değil</span>` : ''}</header>
-    ${ver?.html5_dir ? html`<div class="arcade">
-      <iframe title="${g.title} oyunu" src="${config.gamesOrigin}/${ver.html5_dir}/index.html" sandbox="allow-scripts allow-pointer-lock" allow="fullscreen; gamepad" referrerpolicy="no-referrer" ></iframe>
-      <p class="muted small">Oyun ayrı ve izole bir alan adında çalışır; hesabına veya oturum bilgilerine erişemez.</p></div>` : ''}
+    ${ver?.html5_dir ? gamePlayer(g, ver.html5_dir) : html`<p class="panel muted">Bu oyunun tarayıcıda oynanabilir bir HTML5 sürümü yok. Aşağıdaki indirme bağlantısını kullanabilirsin.</p>`}
     <div class="cols"><section class="panel"><h2>Oyun hakkında</h2>${para(g.description)}
       <h3>Nasıl oynanır?</h3>${para(g.instructions)}
       <dl class="facts"><div><dt>Teknolojiler</dt><dd>${g.tech || '—'}</dd></div>

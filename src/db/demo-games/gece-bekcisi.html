@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gece Bekçisi</title>
+<style>html,body{margin:0;height:100%;background:#0b1020;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain;image-rendering:pixelated}</style>
+<canvas id="c" width="320" height="200"></canvas>
+<script>
+// JAMHANE kabin köprüsü
+const JH = { paused: false, score: (n) => parent.postMessage({ type: 'jamhane:score', score: n }, '*'), over: (n) => parent.postMessage({ type: 'jamhane:over', score: n }, '*') };
+addEventListener('message', (e) => { if (e.source !== parent || !e.data) return; if (e.data.type === 'jamhane:pause') JH.paused = true; if (e.data.type === 'jamhane:resume') JH.paused = false; });
+
+// Gece Bekçisi: müzedeki üç anahtarı topla ve kapıya ulaş. Bekçinin el feneri seni görmesin; kasaların arkasına saklan.
+const c = document.getElementById('c'), x = c.getContext('2d'), W = 320, H = 200, k = {};
+addEventListener('keydown', (e) => { k[e.key] = 1; if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault(); });
+addEventListener('keyup', (e) => { k[e.key] = 0; });
+const CRATES = [[70, 40, 26, 22], [150, 120, 30, 22], [230, 50, 24, 30], [110, 80, 18, 18], [250, 140, 26, 20]];
+const DOOR = { x: 296, y: 86, w: 14, h: 28 };
+let p, keys, guards, level, score, caught, t;
+
+function inBox(px, py, [bx, by, bw, bh], m = 0) { return px > bx - m && px < bx + bw + m && py > by - m && py < by + bh + m; }
+function blocked(ax, ay, bx, by) {
+  // görüş hattı kasalardan geçiyor mu? (adım adım örnekleme)
+  for (let i = 1; i < 20; i++) { const sx = ax + (bx - ax) * i / 20, sy = ay + (by - ay) * i / 20; if (CRATES.some((b) => inBox(sx, sy, b))) return true; }
+  return false;
+}
+function newLevel() {
+  p = { x: 14, y: 100 }; caught = 0; t = 0;
+  keys = [[40, 20], [200, 180], [180, 30]].map(([a, b]) => ({ x: a + (Math.random() * 20 - 10), y: b, got: false }));
+  guards = Array.from({ length: Math.min(3, level) }, (_, i) => ({ path: [[60 + i * 60, 160 - i * 40], [260 - i * 30, 160 - i * 40], [260 - i * 30, 30 + i * 30], [60 + i * 60, 30 + i * 30]], seg: 0, x: 60 + i * 60, y: 160 - i * 40, a: 0, v: .55 + level * .08 }));
+}
+function reset() { level = 1; score = 0; JH.score(0); newLevel(); }
+reset();
+
+function step() {
+  if (JH.paused) return;
+  t++;
+  if (caught) { if (--caught === 0) { JH.over(score); reset(); } return; }
+  const sp = k.Shift ? .7 : 1.3, ox = p.x, oy = p.y;
+  if (k.ArrowLeft) p.x -= sp; if (k.ArrowRight) p.x += sp; if (k.ArrowUp) p.y -= sp; if (k.ArrowDown) p.y += sp;
+  p.x = Math.max(5, Math.min(W - 5, p.x)); p.y = Math.max(5, Math.min(H - 5, p.y));
+  if (CRATES.some((b) => inBox(p.x, p.y, b, 3))) { p.x = ox; p.y = oy; }
+  keys.forEach((kk) => { if (!kk.got && Math.hypot(kk.x - p.x, kk.y - p.y) < 8) { kk.got = true; score += 50; JH.score(score); } });
+  if (keys.every((kk) => kk.got) && inBox(p.x, p.y, [DOOR.x, DOOR.y, DOOR.w, DOOR.h], 4)) { score += 100 * level; JH.score(score); level++; newLevel(); return; }
+  guards.forEach((g) => {
+    const [tx, ty] = g.path[(g.seg + 1) % 4], d = Math.hypot(tx - g.x, ty - g.y);
+    if (d < 1) g.seg = (g.seg + 1) % 4;
+    else { g.x += (tx - g.x) / d * g.v; g.y += (ty - g.y) / d * g.v; }
+    const want = Math.atan2(ty - g.y, tx - g.x) + Math.sin(t / 40) * .5;
+    g.a += Math.atan2(Math.sin(want - g.a), Math.cos(want - g.a)) * .08;
+    const dx = p.x - g.x, dy = p.y - g.y, dist = Math.hypot(dx, dy);
+    const off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - g.a), Math.cos(Math.atan2(dy, dx) - g.a)));
+    if ((dist < 70 && off < .45 && !blocked(g.x, g.y, p.x, p.y)) || dist < 7) caught = 50;
+  });
+}
+
+function draw() {
+  x.fillStyle = '#121a33'; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < W; i += 32) { x.fillStyle = '#161f3d'; x.fillRect(i, 0, 1, H); }
+  // el feneri ışıkları
+  guards.forEach((g) => {
+    x.fillStyle = caught ? 'rgba(240,67,58,.35)' : 'rgba(255,236,160,.22)';
+    x.beginPath(); x.moveTo(g.x, g.y); x.arc(g.x, g.y, 70, g.a - .45, g.a + .45); x.closePath(); x.fill();
+  });
+  CRATES.forEach(([a, b, w, h]) => { x.fillStyle = '#5a3b1f'; x.fillRect(a, b, w, h); x.strokeStyle = '#8a5a2b'; x.lineWidth = 2; x.strokeRect(a + 1, b + 1, w - 2, h - 2); x.beginPath(); x.moveTo(a + 2, b + 2); x.lineTo(a + w - 2, b + h - 2); x.stroke(); });
+  const open = keys.every((kk) => kk.got);
+  x.fillStyle = open ? '#19b37a' : '#3a4178'; x.fillRect(DOOR.x, DOOR.y, DOOR.w, DOOR.h);
+  keys.forEach((kk) => { if (kk.got) return; x.fillStyle = '#ffc21a'; x.fillRect(kk.x - 4, kk.y - 2, 5, 5); x.fillRect(kk.x, kk.y, 6, 2); x.fillRect(kk.x + 4, kk.y, 2, 3); });
+  guards.forEach((g) => { x.fillStyle = '#2a9df4'; x.fillRect(g.x - 5, g.y - 6, 10, 12); x.fillStyle = '#0b1020'; x.fillRect(g.x - 5, g.y - 8, 10, 3); });
+  // oyuncu: kara kedi
+  x.fillStyle = caught && t % 6 < 3 ? '#f0433a' : '#05060f';
+  x.fillRect(p.x - 5, p.y - 3, 10, 7); x.fillRect(p.x - 5, p.y - 6, 3, 3); x.fillRect(p.x + 2, p.y - 6, 3, 3);
+  x.fillStyle = '#ffc21a'; x.fillRect(p.x - 3, p.y - 2, 2, 1); x.fillRect(p.x + 1, p.y - 2, 2, 1);
+  x.fillStyle = '#e9ebff'; x.font = '8px monospace'; x.textBaseline = 'top';
+  x.fillText('GECE ' + level + '  ANAHTAR ' + keys.filter((kk) => kk.got).length + '/3  PUAN ' + score, 6, 4);
+  if (caught) { x.fillStyle = '#f0433a'; x.font = '12px monospace'; x.textAlign = 'center'; x.fillText('YAKALANDIN!', W / 2, H / 2 - 6); x.textAlign = 'left'; }
+}
+(function loop() { step(); draw(); requestAnimationFrame(loop); })();
+</script>
+</html>
