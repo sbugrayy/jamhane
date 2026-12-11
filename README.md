@@ -4,25 +4,51 @@ Balıkesir Üniversitesi Oyun Geliştirme Kampı ve Game Jam yönetim platformu.
 
 **Canlı demo:** https://157-173-119-163.sslip.io (demo hesapları aşağıda, veriler sentetik)
 
-![JAMHANE ana sayfası: etkinlik kartları ve alttaki voksel hayvan bahçesi](docs/img/ana-sayfa.png)
+![JAMHANE ana sayfası: piksel parallax, 3B oyun kartuşu ve platform istatistikleri](docs/img/ana-sayfa.png)
 
 Tasarım konsepti **"level tasarım defteri"**: zemin milimetrik kâğıt, etkinliğin yaşam döngüsü bir oyun *bölüm haritası* olarak çiziliyor. Geri sayım ve skorlar piksel HUD fontunda gösteriliyor. Her etkinliğin kendi renkleri, yazı tipi, deseni ve ana sayfa düzeni var. Tema sürümleri korunuyor.
 
-| Etkinlik sayfası | Arcade kabini oynatıcısı | Arşiv |
-|---|---|---|
-| ![Bölüm haritası, geri sayım ve yarışma teması](docs/img/etkinlik.png) | ![Teslim edilen HTML5 oyunun kabin içinde oynatılması](docs/img/oyun-kabini.png) | ![Tamamlanmış etkinliğin sonuçları ve takımları](docs/img/arsiv.png) |
+### Ekranlar
 
-**Öne çıkanlar**
+| Etkinlik sayfası | Oyun galerisi |
+|---|---|
+| ![Bölüm haritası, teslime kalan süre ve açıklanan yarışma teması](docs/img/etkinlik.png) | ![Bütün etkinliklerin oyunları, yıla ve türe göre süzgeç](docs/img/galeri.png) |
+| **Arcade kabini** | **Arşiv** |
+| ![Teslim edilen HTML5 oyunun kabin içinde oynatılması](docs/img/oyun-kabini.png) | ![Tamamlanmış etkinliğin sonuçları, takımları ve istatistikleri](docs/img/arsiv.png) |
+| **Organizatör paneli** | **Başvurular ve seçim** |
+| ![Etkinlik özeti: aşama, kontenjanlar, fakülte ve sınıf dağılımı](docs/img/organizator-paneli.png) | ![Ağırlıklı puana göre sıralı adaylar ve önceki ret etiketi](docs/img/basvurular.png) |
+| **Salon ekranı (projeksiyon)** | **Takım alanı** |
+| ![Dev geri sayım, tema, takımların teslim durumu ve son devloglar](docs/img/salon-ekrani.png) | ![Görev panosu, üyeler, takım bilgileri ve teslime kalan süre](docs/img/takim-alani.png) |
+
+**Jam yolculuğu:** ana sayfada kaydırdıkça satır satır beliren başlık, dolan ilerleme çizgisi, imleçle itilen nokta ızgarası ve son adımda oynayan Lottie yıldızı.
+
+![Başvurudan ödül törenine beş adım](docs/img/yolculuk.png)
+
+**Mobil:** bütün sayfalar telefonda yana taşmadan çalışıyor; organizatör panelinin sekmeleri kaydırılabilir şerit oluyor.
+
+![Telefonda ana sayfa, oyun kabini ve organizatör paneli](docs/img/mobil.png)
+
+**Voksel bahçe, gece:** koyu temada ay, yıldızlar ve ateş böcekleri çıkıyor.
+
+![Gece temasında voksel hayvan bahçesi](docs/img/bahce-gece.png)
+
+### Öne çıkanlar
 - **Bölüm haritası:** başvurudan arşive altı aşama, etkinliğin o anki konumu ve sonraki teslim tarihine geri sayım.
-- **Arcade kabini:** teslim edilen HTML5 oyunlar ayrı origin'deki sandbox iframe'de, jeton ekranı, duraklatma, tam ekran ve skor köprüsüyle (`postMessage`) oynanıyor.
+- **Arcade kabini:** teslim edilen HTML5 oyunlar ayrı origin'deki sandbox iframe'de, jeton ekranı, duraklatma, CRT efekti, sinema modu, tam ekran ve skor köprüsüyle (`postMessage`) oynanıyor.
 - **Oyun galerisi ve skor tablosu:** bütün etkinliklerin oyunları tek sayfada, yıla ve türe göre süzülebiliyor. Giriş yapan oyuncunun kabindeki skoru oyun bitince tabloya yazılıyor (yalnızca eğlence amaçlı; jüri puanına karışmıyor).
-- **Salon ekranı:** organizatör için projeksiyonda açılacak canlı yayın sayfası: dev geri sayım, tema, takımların teslim durumu ve son devloglar.
-- **Voksel bahçe:** sayfanın altında yün yumağıyla oynayan kediler, pong oynayan köpek ve uyuyan hayvanlar. Koyu temada gece olur (ay, yıldız, ateş böcekleri), teslime bir saatten az kalınca hayvanlar telaşlanır, sonuç sayfalarında konfeti yağar.
-- **Sayfa geçişleri ve animasyonlar:** View Transitions API ile "sahne değişimi": eski sayfa derinliğe çekilirken yenisi kenardan açılır, etkinlik adı ve bölüm haritası karttan sayfaya uçar, geri gidişte yön tersine döner. Sayılar sayarak yükselir, kartuşlar imleci izleyerek eğilir, butonlar piksel parçacık saçar. Hepsi hareket azaltma tercihinde kapanır.
+- **Salon ekranı:** organizatör için projeksiyonda açılacak canlı sayfa: dev geri sayım, tema, takımların teslim durumu ve son devloglar.
+- **Hareketli ana sayfa:**
+  - **Three.js:** imleç ve kaydırmayla dönen voksel oyun kartuşu.
+  - **GSAP (ScrollTrigger + SplitText):** kaydırdıkça beliren başlıklar ve farklı hızlarda kayan piksel görseller.
+  - **Lottie:** "seviye tamam" yıldızı.
+  - **Nokta ızgarası:** React Bits'teki "Dot Grid"den uyarlanan, imleçle itilen arka plan.
+- **Voksel bahçe:** sayfanın altında yün yumağıyla oynayan kediler, pong oynayan köpek ve uyuyan hayvanlar. Koyu temada gece oluyor, teslime bir saatten az kalınca hayvanlar telaşlanıyor, sonuç sayfalarında konfeti yağıyor, kışın atkı, yazın güneş gözlüğü takıyorlar.
+- **Sayfa geçişleri:** View Transitions API ile "sahne değişimi": eski sayfa derinliğe çekilirken yenisi kenardan açılıyor, etkinlik adı ve bölüm haritası karttan sayfaya uçuyor, geri gidişte yön tersine dönüyor. Sayılar sayarak yükseliyor, kartuşlar imleci izleyerek eğiliyor, butonlar piksel parçacık saçıyor.
+- **Erişilebilirlik:** bütün animasyonlar "hareketi azalt" tercihinde kapanıyor. JS kapalıyken de bütün içerik okunabiliyor, formlar çalışıyor.
 
 ## Hızlı başlangıç
 
-Gereksinim: **Node.js ≥ 22.13** (yerleşik `node:sqlite` kullanılıyor, native derleme gerekmiyor).
+Gereksinim: **Node.js ≥ 22.13** (yerleşik `node:sqlite` kullanılıyor, native derleme gerekmiyor). `npm start` ve `npm run dev` açılmadan önce ana sayfanın animasyon paketlerini (`fx/` → `public/fx/*.min.js`) esbuild ile derliyor.
 
 ```powershell
 npm install
@@ -30,6 +56,7 @@ npm run seed     # sentetik demo verisi
 npm start        # http://localhost:4000 (oyun sandbox: http://127.0.0.1:4001)
 npm test         # kritik kabul testleri
 npm run e2e      # Playwright ile tarayıcıda uçtan uca testler (yerelde kurulu Chrome kullanır)
+npm run ekran    # README görsellerini (docs/img) demo verisiyle yeniden çeker
 npm run typecheck
 ```
 
@@ -79,6 +106,8 @@ cd ~/jamhane && ./deploy/deploy.sh
 
 ## Mimari
 
+**Modüler monolit:** uygulama tek bir program olarak tek seferde dağıtılıyor, ama içi başvuru, kamp, takım ve jam gibi kendi kurallarını yöneten modüllere ayrılmış durumda; yani mikroservislerin düzenini tek sunucunun basitliğiyle birleştiriyor.
+
 ```
 src/
   config.ts           ortam ayrımı (dev/test/prod), gizli anahtarlar env'den
@@ -88,8 +117,12 @@ src/
   lib/                html (otomatik kaçışlı şablon), http (oturum, CSRF, yetki), security, files, mail, validate, csv
   services/           İŞ MANTIĞI: selection, camp (ücret/yoklama/yaratıcı girdi), teams, jam (teslim/jüri/oylama/sertifika)
   routes/             ARAYÜZ: public, auth, member (katılımcı/eğitmen/jüri), org (organizatör), admin
-public/               tek CSS dosyası + aşamalı geliştirme JS (JS olmadan da çalışır)
-tests/                kritik kabul testleri (node:test)
+public/               tek CSS dosyası + aşamalı geliştirme JS (JS olmadan da çalışır), voksel bahçe, kabin oynatıcısı
+fx/                   ana sayfa hareket paketleri: sahne (Three.js), hareket (GSAP), lottie; esbuild ile public/fx'e derlenir
+tests/                kabul ve entegrasyon testleri (node:test)
+e2e/                  Playwright uçtan uca testleri, test sunucusu ve README ekran görüntüsü betiği
+.github/workflows/    CI (tip denetimi, testler, Docker derlemesi) ve E2E iş akışları
+deploy/               Caddy yapılandırması, deploy.sh, nginx örneği
 ```
 
 Katmanlar: **routes** (HTTP, doğrulama, görünüm) → **services** (iş kuralları, transaction) → **db** (parametreli sorgular).
@@ -99,6 +132,8 @@ Katmanlar: **routes** (HTTP, doğrulama, görünüm) → **services** (iş kural
 - **SQLite (WAL) + `node:sqlite`.** İlişkisel, ACID. `BEGIN IMMEDIATE` ile yazma kilidi alınarak kontenjan ve oylama yarışları engelleniyor. Tek dosya olduğu için yedekleme kolay. Ölçek büyürse şema PostgreSQL'e doğrudan taşınabilir (standart SQL, `ON CONFLICT`).
 - **Outbox deseni.** E-posta iş kaydıyla aynı transaction'a yazılıyor. Gönderim hatası kaydı geri almıyor, worker üstel beklemeyle yeniden deniyor.
 - **Ayrı origin'de oyun sunucusu.** HTML5 oyunlar `allow-same-origin` olmadan `sandbox` iframe'de çalışıyor. Ana uygulamanın çerezlerine, DOM'una ve API'sine erişemiyorlar.
+- **Animasyon kütüphaneleri kendi sunucumuzdan.** CSP `script-src 'self'` olduğu için CDN kullanılmıyor; GSAP, Three.js ve lottie-web (eval içermeyen "light" sürüm) esbuild ile paketleniyor. Ağır paketler sayfa çizildikten sonra (ilk etkileşimde ya da 2,5 sn sonra), Lottie ise bölümü yaklaşınca yükleniyor.
+- **Önbellek ve sürümleme.** Statik dosyalar 7 gün önbellekte tutuluyor; her CSS/JS adresi dosya içeriğinin özetini taşıyor (`app.css?v=…`), böylece her dağıtımdan sonra tarayıcı yeni dosyayı alıyor.
 
 ## Veri modeli (ER özeti)
 
@@ -174,11 +209,29 @@ Yetkiler **etkinlik bazlı** (`event_roles`). Aynı kişi bir etkinlikte jüri, 
 
 Referanslar: OWASP ASVS, OWASP Cheat Sheet Series.
 
-## Kritik kabul testleri
+## Testler ve CI
 
-`npm test` ile 28 test çalışıyor ve şartname §26'daki senaryoları birebir kapsıyor: mükerrer başvuru, son kontenjanda eş zamanlı kabul, önceki ret tespiti, e-posta hatasında kaydın korunması ve yeniden deneme, tek kullanımlık aktivasyon, transkript IDOR, yetkisiz etkinlik, CSRF, süresi dolmuş veya sahte QR ve mükerrer yoklama, yetersiz tasarımcıda takım, erken tema, ayrılan üyenin yetkisi, süre sonrası teslim, jüri izolasyonu ve kilit, hatalı ağırlık, onaylı hakedişin korunması ve düzeltme denetimi, başkasının ücreti, zararlı dosya ve zip-slip, tema sürümlerinin bağımsızlığı, GitHub kesintisi, iptal edilmiş belge, HTML5 izolasyonu, eş zamanlı oylar, giriş hız sınırı. Ek testler skor tablosunu (geçersiz skor, CSRF, yayında olmayan oyun), galeri süzgecini, salon ekranı yetkisini ve tuş kılavuzunu kapsıyor.
+`npm test` ile 30 test çalışıyor ve şartname §26'daki senaryoları birebir kapsıyor: mükerrer başvuru, son kontenjanda eş zamanlı kabul, önceki ret tespiti, e-posta hatasında kaydın korunması ve yeniden deneme, tek kullanımlık aktivasyon, transkript IDOR, yetkisiz etkinlik, CSRF, süresi dolmuş veya sahte QR ve mükerrer yoklama, yetersiz tasarımcıda takım, erken tema, ayrılan üyenin yetkisi, süre sonrası teslim, jüri izolasyonu ve kilit, hatalı ağırlık, onaylı hakedişin korunması ve düzeltme denetimi, başkasının ücreti, zararlı dosya ve zip-slip, tema sürümlerinin bağımsızlığı, GitHub kesintisi, iptal edilmiş belge, HTML5 izolasyonu, eş zamanlı oylar, giriş hız sınırı. Ek testler skor tablosunu (geçersiz skor, CSRF, yayında olmayan oyun), galeri süzgecini, salon ekranı yetkisini, tuş kılavuzunu, statik dosya sürümlemesini ve ana sayfa paketlerinin geç yüklenmesini kapsıyor.
 
 `npm run e2e` gerçek tarayıcıda (masaüstü ve mobil) uçtan uca akışları dener: ana sayfa ve animasyonlar, galeri araması, oyun kabininin ayrı origin ve sandbox ile açılması, tema seçiminin korunması, belge doğrulama, mobil menü, giriş ve yetki, organizatörün oyunu yayınlayıp halk oylamasının açılması (kendi oyununa oy verilemez, kişi başı tek oy) ve mobilde yatay taşma olmaması. Testler demo verisiyle ayrı bir veritabanında (`data/e2e.db`) çalışır.
+
+GitHub Actions her PR'da ve `main`'e her gönderimde iki iş akışı çalıştırıyor:
+- **CI:** tip denetimi, `npm test`, animasyon paketlerinin derlenmesi ve Docker imajının derlenmesi.
+- **E2E:** Playwright testleri masaüstü ve mobil Chromium'da; hata olursa ekran görüntüsü ve iz kaydı saklanıyor.
+
+## Performans
+
+Mobil Lighthouse (yerel ölçüm):
+
+| Sayfa | Performans | Erişilebilirlik | En iyi uygulamalar | SEO |
+|---|---|---|---|---|
+| Ana sayfa | 93 | 100 | 100 | 100 |
+| Oyun sayfası | 98 | 100 | 100 | 100 |
+| Etkinlik sayfası | 100 | 100 | 100 | 100 |
+
+- Ağır animasyon paketleri ilk çizimi engellemiyor; voksel bahçe tuvali görünüme yaklaşınca kuruluyor.
+- Web yazı tipi gelene kadar onun ölçülerine ayarlı bir yedek yazı tipi kullanılıyor (`size-adjust`, `ascent-override`), metin yer değiştirmiyor.
+- Canlı sitede Lighthouse `NO_NAVSTART` hatası verir: `Cross-Origin-Opener-Policy` başlığı sayfayı ayrı bir işleme taşıdığı için ölçüm kaydı kopuyor. Ziyaretçileri etkilemiyor; ölçüm için bu başlık yerelde geçici olarak kapatılmalı.
 
 ## Yedekleme ve geri yükleme
 
