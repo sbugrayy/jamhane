@@ -32,19 +32,43 @@ pub.get('/', (req, res) => {
   const stats = q.get(`SELECT (SELECT COUNT(*) FROM events WHERE status != 'draft') ev, (SELECT COUNT(*) FROM games WHERE published = 1) games,
     (SELECT COUNT(*) FROM applications) apps`)!;
   page(req, res, 'Etkinlikler', html`
-  <section class="hero">
+  <section class="hero" data-fx data-parallax>
+    <div class="parallax" aria-hidden="true">
+      <img src="/static/img/piksel/jeton.svg" alt="" class="px px-1" data-speed="0.9" data-spin="40" width="48" height="48">
+      <img src="/static/img/piksel/kalp.svg" alt="" class="px px-2" data-speed="0.45" data-spin="-12" width="40" height="35">
+      <img src="/static/img/piksel/yildiz.svg" alt="" class="px px-3" data-speed="1.3" data-spin="30" width="44" height="39">
+      <img src="/static/img/piksel/imlec.svg" alt="" class="px px-4" data-speed="0.7" width="28" height="32">
+    </div>
     <div class="hero-copy">
       <h1 class="hero-title"><span>Kamp.</span><span>Takım.</span><span>Tek tema.</span><span>Bir oyun.</span></h1>
       <p class="lede">Balıkesir Üniversitesi öğrencileri için oyun geliştirme kampı ve game jam. Başvur, eğitimlere katıl, takımınla bir oyun çıkar, jüriye sun.</p>
     </div>
     <aside class="hero-hud" aria-label="Platform istatistikleri">
+      <div class="hero-3d" data-sahne aria-hidden="true"></div>
       <div><b>${stats.ev}</b><span>etkinlik</span></div>
       <div><b>${stats.apps}</b><span>başvuru</span></div>
       <div><b>${stats.games}</b><span>yayınlanan oyun</span></div>
     </aside>
   </section>
+  <section class="yolculuk" data-parallax>
+    <canvas class="dotgrid" data-dotgrid aria-hidden="true"></canvas>
+    <div class="parallax" aria-hidden="true">
+      <img src="/static/img/piksel/kol.svg" alt="" class="px px-5" data-speed="0.6" data-spin="-8" width="112" height="64">
+      <img src="/static/img/piksel/kartus.svg" alt="" class="px px-6" data-speed="1.1" data-spin="14" width="70" height="63">
+      <img src="/static/img/piksel/jeton.svg" alt="" class="px px-7" data-speed="0.35" data-spin="-30" width="32" height="32">
+    </div>
+    <h2 class="yol-baslik" data-reveal>Başvurudan ödül törenine kadar her adım tek yerde.</h2>
+    <ol class="yol" data-yol>
+      <li class="yol-cizgi" aria-hidden="true"><i></i></li>
+      <li class="yol-adim"><b>Başvur</b><p>Formu doldur, deneyimini ve ilgi alanını yaz. Organizatör başvuruları buradan değerlendirir.</p></li>
+      <li class="yol-adim"><b>Eğitimlere katıl</b><p>Kamp boyunca eğitimlere gel. Yoklama, ekrandaki QR kodu telefonla okutarak alınır.</p></li>
+      <li class="yol-adim"><b>Jam'de oyununu yap</b><p>Tema açıklanınca sayaç başlar. Takımınla oyunu bitir, süre dolmadan teslim et.</p></li>
+      <li class="yol-adim"><b>Jüriye sun</b><p>Jüri oyunları puanlar, ziyaretçiler tarayıcıda oynayıp oy verir.</p></li>
+      <li class="yol-adim yol-son"><span class="yol-lottie" data-lottie="/static/fx/seviye-tamam.json" aria-hidden="true"></span><b>Sonuçları gör</b><p>Kazananlar açıklanır. Katılım belgeni herkes QR ile doğrulayabilir.</p></li>
+    </ol>
+  </section>
   <section>
-    <h2 class="section-h">Güncel etkinlikler</h2>
+    <h2 class="section-h" data-reveal>Güncel etkinlikler</h2>
     ${events.length ? html`<div class="carts">${events.map((e) => html`
       <a class="cart" href="/e/${e.slug}" style="--brand:${e.primary_color};--accent:${e.accent_color}">
         <span class="cart-notch" aria-hidden="true"></span>
