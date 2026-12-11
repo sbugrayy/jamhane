@@ -3,7 +3,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import lottie from 'lottie-web/build/player/lottie_light.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,14 +46,27 @@ function journey() {
   });
 }
 
-/* ---------- Lottie: seviye tamam yıldızı ---------- */
+/* ---------- Lottie: seviye tamam yıldızı (oynatıcı bölüm yaklaşınca yüklenir) ---------- */
 function lottieFx() {
-  for (const el of document.querySelectorAll('[data-lottie]')) {
-    const anim = lottie.loadAnimation({ container: el, renderer: 'svg', loop: false, autoplay: false, path: el.dataset.lottie });
-    if (still) { anim.addEventListener('DOMLoaded', () => anim.goToAndStop(anim.totalFrames - 1, true)); continue; }
-    ScrollTrigger.create({ trigger: el, start: 'top 85%', onEnter: () => anim.goToAndPlay(0, true), onEnterBack: () => anim.goToAndPlay(0, true) });
-    el.closest('.yol-adim')?.addEventListener('pointerenter', () => anim.goToAndPlay(0, true));
-  }
+  const els = [...document.querySelectorAll('[data-lottie]')];
+  const src = document.querySelector('[data-fx-lottie]')?.dataset.fxLottie;
+  if (!els.length || !src) return;
+  const start = () => {
+    const lottie = window.jhLottie;
+    for (const el of els) {
+      const anim = lottie.loadAnimation({ container: el, renderer: 'svg', loop: false, autoplay: false, path: el.dataset.lottie });
+      if (still) { anim.addEventListener('DOMLoaded', () => anim.goToAndStop(anim.totalFrames - 1, true)); continue; }
+      ScrollTrigger.create({ trigger: el, start: 'top 85%', onEnter: () => anim.goToAndPlay(0, true), onEnterBack: () => anim.goToAndPlay(0, true) });
+      el.closest('.yol-adim')?.addEventListener('pointerenter', () => anim.goToAndPlay(0, true));
+    }
+  };
+  const io = new IntersectionObserver((list) => {
+    if (!list.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    document.addEventListener('jh:lottie', start, { once: true });
+    const s = document.createElement('script'); s.src = src; document.head.append(s);
+  }, { rootMargin: '400px 0px' });
+  els.forEach((el) => io.observe(el));
 }
 
 /* ---------- Etkileşimli nokta ızgarası (React Bits "Dot Grid" uyarlaması) ---------- */

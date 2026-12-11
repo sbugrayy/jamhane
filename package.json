@@ -10,7 +10,7 @@
     "seed": "tsx src/db/seed.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test --import tsx tests/*.test.ts",
-    "build:fx": "esbuild fx/sahne.js fx/hareket.js --bundle --minify --format=iife --target=es2020 --outdir=public/fx --entry-names=[name].min --legal-comments=eof",
+    "build:fx": "esbuild fx/sahne.js fx/hareket.js fx/lottie.js --bundle --minify --format=iife --target=es2020 --outdir=public/fx --entry-names=[name].min --legal-comments=eof",
     "predev": "npm run build:fx",
     "prestart": "npm run build:fx",
     "e2e": "playwright test"
