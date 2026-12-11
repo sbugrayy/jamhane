@@ -1,0 +1,40 @@
+# Uçtan uca tarayıcı testleri (Playwright): masaüstü ve mobil Chromium.
+# Demo verisiyle ayrı bir veritabanı kurulur (e2e/sunucu.ts); gerçek veriye dokunmaz.
+name: E2E
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    name: Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:fx
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Hata olursa raporu sakla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-raporu
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
