@@ -156,7 +156,6 @@ ${ctx.flash ? html`<div class="flash flash-${ctx.flash.kind}" role="status">${ct
 </footer>
 <script src="${asset('/static/app.js')}" defer></script>
 <script src="${asset('/static/bahce.js')}" defer></script>
-${body.s.includes('data-fx') ? raw(`<script src="${asset('/static/fx/hareket.min.js')}" defer></script><script src="${asset('/static/fx/sahne.min.js')}" defer></script>`) : ''}
 </body></html>`.s;
 }
 

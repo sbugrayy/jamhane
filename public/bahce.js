@@ -4,6 +4,7 @@
 // kara kedi minderinde uyur. Hayvana tıklayınca zıplar ve konuşur. Ekran dışındayken ve sekme gizliyken durur.
 (() => {
   const cv = document.querySelector('[data-bahce]');
+  let booted = false;
   if (!cv || !cv.getContext) return;
   const x = cv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -431,6 +432,7 @@
   }
 
   function render() {
+    if (!booted) return;
     x.clearRect(0, 0, cssW, cssH);
     const night = isNight();
     if (night) sky();
@@ -462,7 +464,7 @@
   }
 
   /* ---------- Döngü ---------- */
-  let raf = 0, last = 0, visible = true;
+  let raf = 0, last = 0, visible = false;
   function frame(now) {
     raf = 0;
     if (!visible || document.hidden) return;
@@ -470,13 +472,23 @@
     if (now - last >= 33) { last = now; update(dt); render(); } // voksel estetiğine uygun ~30 fps
     raf = requestAnimationFrame(frame);
   }
-  function play() { if (!raf && !still.matches) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function play() { if (booted && !raf && !still.matches) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   function once() { update(0); render(); }
 
-  layout();
-  update(0.8); render();
-  new ResizeObserver(() => { const w = cv.parentElement.clientWidth; if (w && w !== cssW) { layout(); render(); } }).observe(cv.parentElement);
-  new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) play(); }, { rootMargin: '80px' }).observe(cv);
+  // Bahçe sayfanın en altında: modeller ancak tuval görünüme yaklaşınca kurulup çizilir,
+  // böylece sayfa ilk yüklenirken ana iş parçacığı meşgul edilmez.
+  function boot() {
+    booted = true;
+    layout();
+    update(0.8); render();
+    new ResizeObserver(() => { const w = cv.parentElement.clientWidth; if (w && w !== cssW) { layout(); render(); } }).observe(cv.parentElement);
+  }
+  new IntersectionObserver((es) => {
+    visible = es[0].isIntersecting;
+    if (!visible) return;
+    if (!booted) boot();
+    play();
+  }, { rootMargin: '200px' }).observe(cv);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) play(); });
   still.addEventListener?.('change', () => (still.matches ? once() : play()));
   document.fonts?.ready.then(() => render());

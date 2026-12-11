@@ -147,3 +147,24 @@
   if (!row || row.scrollWidth <= row.clientWidth) return;
   row.scrollLeft = cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2;
 })();
+
+/* ---------- Ana sayfa hareket paketleri: ilk etkileşimde ya da sayfa yüklendikten sonra ----------
+   3B sahne ve GSAP ana iş parçacığını yorar; sayfa ilk çizilirken yüklenmezler.
+   O zamana kadar HUD'da durağan piksel kartuş görünür. */
+(() => {
+  const host = document.querySelector('[data-fx-hareket]');
+  if (!host) return;
+  const evs = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'];
+  let done = false;
+  const add = (src) => { const s = document.createElement('script'); s.src = src; s.async = true; document.head.append(s); };
+  const go = () => {
+    if (done) return;
+    done = true;
+    evs.forEach((e) => removeEventListener(e, go));
+    add(host.dataset.fxHareket);
+    if (!navigator.connection?.saveData) add(host.dataset.fxSahne);
+  };
+  evs.forEach((e) => addEventListener(e, go, { passive: true }));
+  const later = () => setTimeout(go, 2500);
+  if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+})();

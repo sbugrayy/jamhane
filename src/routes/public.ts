@@ -1,6 +1,7 @@
 import { Router, type Request } from 'express';
 import { q, tx, type Row } from '../db/index.js';
 import { html, raw, csrfField, field, select, levelMap, countdown, fmtDate, para, safeUrl, empty, chip, money, type Theme } from '../lib/html.js';
+import { asset } from '../lib/asset.js';
 import { ah, page, flash, verifyCsrf, eventRoles, requireLogin } from '../lib/http.js';
 import { memUpload, storeFile } from '../lib/files.js';
 import { v } from '../lib/validate.js';
@@ -32,7 +33,7 @@ pub.get('/', (req, res) => {
   const stats = q.get(`SELECT (SELECT COUNT(*) FROM events WHERE status != 'draft') ev, (SELECT COUNT(*) FROM games WHERE published = 1) games,
     (SELECT COUNT(*) FROM applications) apps`)!;
   page(req, res, 'Etkinlikler', html`
-  <section class="hero" data-fx data-parallax>
+  <section class="hero" data-parallax data-fx-hareket="${asset('/static/fx/hareket.min.js')}" data-fx-sahne="${asset('/static/fx/sahne.min.js')}" data-fx-lottie="${asset('/static/fx/lottie.min.js')}">
     <div class="parallax" aria-hidden="true">
       <img src="/static/img/piksel/jeton.svg" alt="" class="px px-1" data-speed="0.9" data-spin="40" width="48" height="48">
       <img src="/static/img/piksel/kalp.svg" alt="" class="px px-2" data-speed="0.45" data-spin="-12" width="40" height="35">

@@ -393,6 +393,12 @@ test('tuş kılavuzu oyun talimatından çıkarılır', () => {
 });
 
 // Basit ZIP oluşturucu (test için)
+test('30 ana sayfanın ağır hareket paketleri ilk yüklemede indirilmez', async () => {
+  const body = await (await fetch(`${base}/`)).text();
+  assert.doesNotMatch(body, /<script[^>]+\/static\/fx\//);
+  for (const name of ['hareket', 'sahne', 'lottie']) assert.match(body, new RegExp(`data-fx-${name}="/static/fx/${name}\\.min\\.js`));
+});
+
 test('29 statik dosya adresleri içerik özetiyle sürümlenir (eski önbellek kalmaz)', async () => {
   const body = await (await fetch(`${base}/`)).text();
   assert.match(body, /\/static\/app\.css\?v=[0-9a-f]{10}"/);
