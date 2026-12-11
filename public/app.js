@@ -139,3 +139,11 @@
     f.addEventListener('click', close);
   });
 })();
+
+/* ---------- Dar ekranda panel sekmeleri: etkin sekmeyi görünür yap ---------- */
+(() => {
+  const cur = document.querySelector('.org-side nav a[aria-current="page"]');
+  const row = cur?.closest('ul');
+  if (!row || row.scrollWidth <= row.clientWidth) return;
+  row.scrollLeft = cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2;
+})();
