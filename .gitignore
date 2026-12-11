@@ -163,3 +163,7 @@ storage/
 
 # Derlenen hareket paketleri (npm run build:fx)
 public/fx/*.min.js
+
+# Playwright
+test-results/
+playwright-report/

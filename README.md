@@ -29,6 +29,7 @@ npm install
 npm run seed     # sentetik demo verisi
 npm start        # http://localhost:4000 (oyun sandbox: http://127.0.0.1:4001)
 npm test         # kritik kabul testleri
+npm run e2e      # Playwright ile tarayıcıda uçtan uca testler (yerelde kurulu Chrome kullanır)
 npm run typecheck
 ```
 
@@ -176,6 +177,8 @@ Referanslar: OWASP ASVS, OWASP Cheat Sheet Series.
 ## Kritik kabul testleri
 
 `npm test` ile 28 test çalışıyor ve şartname §26'daki senaryoları birebir kapsıyor: mükerrer başvuru, son kontenjanda eş zamanlı kabul, önceki ret tespiti, e-posta hatasında kaydın korunması ve yeniden deneme, tek kullanımlık aktivasyon, transkript IDOR, yetkisiz etkinlik, CSRF, süresi dolmuş veya sahte QR ve mükerrer yoklama, yetersiz tasarımcıda takım, erken tema, ayrılan üyenin yetkisi, süre sonrası teslim, jüri izolasyonu ve kilit, hatalı ağırlık, onaylı hakedişin korunması ve düzeltme denetimi, başkasının ücreti, zararlı dosya ve zip-slip, tema sürümlerinin bağımsızlığı, GitHub kesintisi, iptal edilmiş belge, HTML5 izolasyonu, eş zamanlı oylar, giriş hız sınırı. Ek testler skor tablosunu (geçersiz skor, CSRF, yayında olmayan oyun), galeri süzgecini, salon ekranı yetkisini ve tuş kılavuzunu kapsıyor.
+
+`npm run e2e` gerçek tarayıcıda (masaüstü ve mobil) uçtan uca akışları dener: ana sayfa ve animasyonlar, galeri araması, oyun kabininin ayrı origin ve sandbox ile açılması, tema seçiminin korunması, belge doğrulama, mobil menü, giriş ve yetki, organizatörün oyunu yayınlayıp halk oylamasının açılması (kendi oyununa oy verilemez, kişi başı tek oy) ve mobilde yatay taşma olmaması. Testler demo verisiyle ayrı bir veritabanında (`data/e2e.db`) çalışır.
 
 ## Yedekleme ve geri yükleme
 
