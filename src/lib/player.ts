@@ -1,5 +1,6 @@
 import { config } from '../config.js';
 import { html, raw, type Safe } from './html.js';
+import { asset } from './asset.js';
 
 /**
  * HTML5 oyun kabini. Oyun ayrı origin'de ve sandbox'lı iframe'de çalışır (allow-same-origin YOK).
@@ -77,5 +78,5 @@ export function gamePlayer(g: PlayerGame, html5Dir: string, scoreUrl?: string): 
     ${keys.length ? html`<div class="cab-keys"><span>Kontroller</span>${keys.map((k) => html`<kbd>${k}</kbd>`)}<small>Oyuna tıkla ya da Başlat'a bas; klavye oyuna geçer. P: duraklat, F: tam ekran.</small></div>` : ''}
     <p class="cab-note">Oyun ayrı ve izole bir alan adında çalışır; hesabına veya oturum bilgilerine erişemez.</p>
   </div>
-  ${raw('<script src="/static/player.js" defer></script>')}`;
+  ${raw(`<script src="${asset('/static/player.js')}" defer></script>`)}`;
 }
