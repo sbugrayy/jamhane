@@ -18,6 +18,9 @@ RUN npm ci --include=dev --no-audit --no-fund && npm cache clean --force
 COPY tsconfig.json ./
 COPY src ./src
 COPY public ./public
+COPY fx ./fx
+# GSAP, Three.js ve Lottie paketleri CSP gereği kendi kökenimizden sunulur.
+RUN npm run build:fx
 COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 # Uygulama root olmayan kullanıcıyla çalışır; yazabildiği tek yerler veri ve yükleme klasörleri.
