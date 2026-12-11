@@ -47,9 +47,9 @@ cd ~/jamhane && docker compose exec app node --import tsx src/db/seed.ts && dock
 
 1. **Panel:** Başvurular, iki etkinlikteki takımlar ve 2025 katılım belgesi (PDF indir).
 2. **Takımın: Kayıp Sprite:** Görev panosunda bir görevi **Sürüyor**'dan **Bitti**'ye taşı. Devlog paylaş. Oyun teslimi bölümünde sürümler ve final sürüm görünüyor. Jam süresi bittiğinde teslim kapanır.
-3. **Kayıp Kare**'nin oyun sayfasında **oy ver**: "Kendi takımının oyununa oy veremezsin." hatası gelir.
+3. **Kayıp Kare**'nin oyun sayfasında **oy ver**: "Kendi takımının oyununa oy veremezsin." hatası gelir. Oy kutusu, organizatör oyunu yayınladıktan sonra görünür (Organizatör, 5. adım); o adımı atladıysan önce onu yap.
 
-`p11@ogr.balikesir.edu.tr` ile giriş yapıp aynı oyuna oy ver: oy kabul edilir. İkinci denemede "oy hakkını zaten kullandın" uyarısı gelir; kişi başı tek oy veritabanında `UNIQUE` kısıtıyla da korunuyor.
+`p11@ogr.balikesir.edu.tr` ile giriş yapıp aynı oyuna oy ver: "Oy verildi, teşekkürler!" gelir, oy düğmesi kaybolur ve yerine "Bu oyuna oy verdin." yazar. Biri isteği elle tekrar gönderse bile sunucu "oy hakkını zaten kullandın" diye reddeder; kişi başı tek oy veritabanında `UNIQUE` kısıtıyla da korunuyor.
 
 ## 4. Jüri (2 dk)
 
