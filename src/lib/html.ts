@@ -1,3 +1,5 @@
+import { asset } from './asset.js';
+
 // Otomatik kaçışlı HTML şablon motoru: tüm interpolasyonlar varsayılan olarak escape edilir (XSS koruması).
 export class Safe {
   constructor(public readonly s: string) {}
@@ -123,10 +125,10 @@ export function layout(ctx: LayoutCtx, body: Safe): string {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="${fontsUrl}" data-fonts>
 <noscript><link rel="stylesheet" href="${fontsUrl}"></noscript>
-<link rel="stylesheet" href="/static/app.css">
-${body.s.includes('data-player') ? raw('<link rel="stylesheet" href="/static/player.css">') : ''}
-<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-<script src="/static/theme-init.js"></script>
+<link rel="stylesheet" href="${asset('/static/app.css')}">
+${body.s.includes('data-player') ? raw(`<link rel="stylesheet" href="${asset('/static/player.css')}">`) : ''}
+<link rel="icon" href="${asset('/static/favicon.svg')}" type="image/svg+xml">
+<script src="${asset('/static/theme-init.js')}"></script>
 </head>
 <body class="${ctx.bodyClass ?? ''} pat-${ctx.theme?.pattern ?? 'dots'}" style="${themeStyle(ctx.theme)}">
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -152,9 +154,9 @@ ${ctx.flash ? html`<div class="flash flash-${ctx.flash.kind}" role="status">${ct
 <footer class="foot">
   <span>JAMHANE, Balıkesir Üniversitesi oyun geliştirme kampı ve game jam platformu</span>
 </footer>
-<script src="/static/app.js" defer></script>
-<script src="/static/bahce.js" defer></script>
-${body.s.includes('data-fx') ? raw('<script src="/static/fx/hareket.min.js" defer></script><script src="/static/fx/sahne.min.js" defer></script>') : ''}
+<script src="${asset('/static/app.js')}" defer></script>
+<script src="${asset('/static/bahce.js')}" defer></script>
+${body.s.includes('data-fx') ? raw(`<script src="${asset('/static/fx/hareket.min.js')}" defer></script><script src="${asset('/static/fx/sahne.min.js')}" defer></script>`) : ''}
 </body></html>`.s;
 }
 

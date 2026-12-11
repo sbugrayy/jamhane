@@ -393,6 +393,14 @@ test('tuş kılavuzu oyun talimatından çıkarılır', () => {
 });
 
 // Basit ZIP oluşturucu (test için)
+test('29 statik dosya adresleri içerik özetiyle sürümlenir (eski önbellek kalmaz)', async () => {
+  const body = await (await fetch(`${base}/`)).text();
+  assert.match(body, /\/static\/app\.css\?v=[0-9a-f]{10}"/);
+  assert.match(body, /\/static\/app\.js\?v=[0-9a-f]{10}"/);
+  const css = body.match(/\/static\/app\.css\?v=[0-9a-f]{10}/)![0];
+  assert.equal((await fetch(`${base}${css}`)).status, 200);
+});
+
 function mkZip(files: Array<[string, string]>): Buffer {
   const locals: Buffer[] = [], centrals: Buffer[] = [];
   let off = 0;
