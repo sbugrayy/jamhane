@@ -26,16 +26,19 @@ function ctx(req: Request): Ctx {
   return { ev, theme: q.get<Theme>('SELECT * FROM event_themes WHERE id = ?', ev.current_theme_id)! };
 }
 
-const TABS = [
-  ['', 'Özet'], ['ayarlar', 'Ayarlar'], ['tema', 'Tema'], ['ekip', 'Ekip'], ['basvurular', 'Başvurular'], ['kriterler', 'Kriterler'],
-  ['egitimler', 'Kamp'], ['hakedis', 'Hakediş'], ['takimlar', 'Takımlar'], ['jam', 'Jam'], ['juri', 'Jüri ve sonuç'],
-  ['duyurular', 'Duyurular'], ['butce', 'Bütçe'], ['sertifikalar', 'Belgeler'], ['eposta', 'E-posta'],
+/** Menü, etkinliğin akışına göre gruplu: hazırlık → seçim → kamp → jam → iletişim ve kayıtlar. */
+const MENU = [
+  ['Genel', [['', 'Özet'], ['ayarlar', 'Ayarlar'], ['tema', 'Tema'], ['ekip', 'Ekip']]],
+  ['Seçim', [['basvurular', 'Başvurular'], ['kriterler', 'Kriterler']]],
+  ['Kamp', [['egitimler', 'Eğitimler'], ['hakedis', 'Hakediş']]],
+  ['Jam', [['takimlar', 'Takımlar'], ['jam', 'Jam'], ['juri', 'Jüri ve sonuç']]],
+  ['İletişim ve kayıtlar', [['duyurular', 'Duyurular'], ['butce', 'Bütçe'], ['sertifikalar', 'Belgeler'], ['eposta', 'E-posta']]],
 ] as const;
 
 function shell(req: Request, res: Response, c: Ctx, tab: string, title: string, body: Safe) {
   page(req, res, `${title}: ${c.ev.name}`, html`<div class="org">
     <aside class="org-side"><a class="back" href="/panel">Panelim</a><h2>${c.ev.name}</h2>${chip(c.ev.status)}
-      <nav aria-label="Organizasyon menüsü"><ul>${TABS.map(([k, l]) => html`<li><a href="/org/${c.ev.id}${k ? '/' + k : ''}" ${tab === k ? raw('aria-current="page"') : ''}>${l}</a></li>`)}</ul></nav>
+      <nav aria-label="Organizasyon menüsü"><ul class="org-nav">${MENU.map(([g, items]) => html`<li class="org-grp"><span class="org-grp-ad">${g}</span><ul>${items.map(([k, l]) => html`<li><a href="/org/${c.ev.id}${k ? '/' + k : ''}" ${tab === k ? raw('aria-current="page"') : ''}>${l}</a></li>`)}</ul></li>`)}</ul></nav>
       <a class="btn btn-sm btn-ghost" href="/e/${c.ev.slug}">Etkinlik sayfası</a></aside>
     <section class="org-main"><h1>${title}</h1>${body}</section></div>`, { theme: c.theme });
 }
@@ -62,10 +65,10 @@ org.get('/org/:id', (req, res) => {
   shell(req, res, c, '', 'Özet', html`${levelMap(c.ev.phase)}
     <form method="post" action="/org/${id}/asama" class="row gap phase-ctl">${csrfField(req.csrf)}<label for="ph">Aşamayı değiştir</label>
       <select id="ph" name="phase">${PHASES.map((p) => html`<option value="${p.key}" ${p.key === c.ev.phase ? raw('selected') : ''}>${p.label}</option>`)}</select><button class="btn btn-sm">Uygula</button></form>
-    <div class="hud-row">
-      <div><b>${st.apps}</b><span>başvuru</span></div><div><b>${st.prog}/${c.ev.quota_programmer}</b><span>programcı kontenjanı</span></div>
-      <div><b>${st.des}/${c.ev.quota_designer}</b><span>tasarımcı kontenjanı</span></div><div><b>${st.confirmed}</b><span>onaylı katılımcı</span></div>
-      <div><b>${st.teams}</b><span>takım</span></div><div><b>${st.finals}</b><span>final teslim</span></div></div>
+    <div class="hud-row hud-org">
+      ${[[st.prog, c.ev.quota_programmer, 'programcı kontenjanı'], [st.des, c.ev.quota_designer, 'tasarımcı kontenjanı'], [st.finals, st.teams, 'takım final teslim etti']].map(([n, of, l]) => html`<div class="hud-oran">
+        <b>${n}/${of}</b><span>${l}</span><i class="oran" style="--w:${of ? Math.min(100, Math.round((Number(n) / Number(of)) * 100)) : 0}%" aria-hidden="true"></i></div>`)}
+      <div><b>${st.apps}</b><span>başvuru</span></div><div><b>${st.confirmed}</b><span>onaylı katılımcı</span></div><div><b>${st.teams}</b><span>takım</span></div></div>
     ${st.unverified || st.tickets || st.mailfail ? html`<ul class="alerts">
       ${st.unverified ? html`<li>${st.unverified} başvurunun e-postası doğrulanmadı.</li>` : ''}
       ${st.tickets ? html`<li><a href="/org/${id}/jam">${st.tickets} açık destek talebi</a> var.</li>` : ''}
@@ -241,8 +244,8 @@ org.get('/org/:id/basvurular', (req, res) => {
     ${rows.length ? html`<div class="table-wrap"><table class="rank"><thead><tr><th>Sıra</th><th>Aday</th><th>Kategori</th><th>Bölüm / sınıf</th><th>GNO</th><th>Puan</th><th>Durum</th><th></th></tr></thead><tbody>
       ${rows.map((a, i) => html`<tr><td class="pix">${(pageNo - 1) * perPage + i + 1}</td>
         <td><b>${a.full_name}</b><small>${a.student_no}${a.prior_rejections ? html` <span class="chip chip-waitlisted">Önceki ret: ${a.prior_rejections}</span>` : ''}${!a.email_verified ? html` <span class="chip chip-failed">Doğrulanmadı</span>` : ''}</small></td>
-        <td>${tr(a.category)}</td><td>${a.department}<small>${a.grade_year}. sınıf</small></td><td>${a.gpa.toFixed(2)}</td>
-        <td><b>${a.total}</b><small>${a.base} + ${a.bonus} bonus, ${a.raters} değerlendirici</small></td><td>${chip(a.status)}</td>
+        <td>${tr(a.category)}</td><td class="bolum"><span title="${a.department}">${a.department}</span><small>${a.grade_year}. sınıf</small></td><td>${a.gpa.toFixed(2)}</td>
+        <td class="puan"><b>${a.total}</b>${a.bonus ? html` <span class="puan-bonus" aria-hidden="true" title="Puan ${a.base} + ${a.bonus} bonus, ${a.raters} değerlendirici">+${a.bonus}</span>` : ''}<span class="sr">: ${a.base} puan + ${a.bonus} bonus, ${a.raters} değerlendirici</span></td><td>${chip(a.status)}</td>
         <td><a class="btn btn-sm btn-ghost" href="/org/${c.ev.id}/basvuru/${a.id}">İncele</a></td></tr>`)}</tbody></table></div>
       <nav class="pager" aria-label="Sayfalar">${pageNo > 1 ? html`<a href="?${qs(pageNo - 1)}">Önceki</a>` : ''}<span>Sayfa ${pageNo} / ${Math.max(1, Math.ceil(total / perPage))}</span>${pageNo * perPage < total ? html`<a href="?${qs(pageNo + 1)}">Sonraki</a>` : ''}</nav>` : empty('Bu filtrelerle başvuru bulunamadı.')}
     <form method="post" action="/org/${c.ev.id}/otomatik-secim" class="panel row gap wrap">${csrfField(req.csrf)}<p><b>Otomatik liste</b>: sıralamaya göre kontenjan kadar adayı kabul eder, kalanları yedek listeye alır. Doğrulanmamış başvurular atlanır.</p>

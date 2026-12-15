@@ -499,7 +499,7 @@
   if (deadlines.length) setInterval(() => { panic = panicNow(); }, 5000);
 
   // Sonuç sayfalarında (sıralama listesi varsa) bir kez kutlama: hayvanlar zıplar, ekrana piksel konfeti yağar
-  if (document.querySelector('.ranklist li') && !still.matches) {
+  if (document.querySelector('.ranklist li, .podium li') && !still.matches) {
     setTimeout(() => talkers.filter((a) => a.on !== false && a !== sleeper).forEach((a, i) => setTimeout(() => talk(a, 'YAŞASIN!'), i * 140)), 600);
     confetti();
   }

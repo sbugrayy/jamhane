@@ -44,6 +44,7 @@ test('etkinlik, galeri, kabin ve arşiv', async ({ page }) => {
   await bekle(2500);
   await kaydet(page, 'oyun-kabini');
 
+  await page.setViewportSize({ width: 1280, height: 1200 }); // podyum da görünsün
   await page.goto('/arsiv/yaz-kampi-2025');
   await bekle(800);
   await kaydet(page, 'arsiv');

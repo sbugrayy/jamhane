@@ -2,6 +2,7 @@ import { Router, type Request } from 'express';
 import { q, tx, type Row } from '../db/index.js';
 import { html, raw, csrfField, field, select, levelMap, countdown, fmtDate, para, safeUrl, empty, chip, money, type Theme } from '../lib/html.js';
 import { asset } from '../lib/asset.js';
+import { pikselKapak } from '../lib/kapak.js';
 import { ah, page, flash, verifyCsrf, eventRoles, requireLogin } from '../lib/http.js';
 import { memUpload, storeFile } from '../lib/files.js';
 import { v } from '../lib/validate.js';
@@ -43,13 +44,15 @@ pub.get('/', (req, res) => {
     <div class="hero-copy">
       <h1 class="hero-title"><span>Kamp.</span><span>Takım.</span><span>Tek tema.</span><span>Bir oyun.</span></h1>
       <p class="lede">Balıkesir Üniversitesi öğrencileri için oyun geliştirme kampı ve game jam. Başvur, eğitimlere katıl, takımınla bir oyun çıkar, jüriye sun.</p>
+      <p class="hero-cta"><a class="btn" href="#etkinlikler">Etkinlikleri gör</a><a class="btn btn-ghost" href="/oyunlar">Oyunları oyna</a></p>
     </div>
-    <aside class="hero-hud" aria-label="Platform istatistikleri">
-      <div class="hero-3d" data-sahne aria-hidden="true"></div>
-      <div><b>${stats.ev}</b><span>etkinlik</span></div>
-      <div><b>${stats.apps}</b><span>başvuru</span></div>
-      <div><b>${stats.games}</b><span>yayınlanan oyun</span></div>
-    </aside>
+    <div class="hero-3d" data-sahne aria-hidden="true"></div>
+    <dl class="hud-serit" aria-label="Platform istatistikleri">
+      <div><dt>Etkinlik</dt><dd><b>${stats.ev}</b></dd></div>
+      <div><dt>Başvuru</dt><dd><b>${stats.apps}</b></dd></div>
+      <div><dt>Yayınlanan oyun</dt><dd><b>${stats.games}</b></dd></div>
+      <div class="hud-can" aria-hidden="true"><dt>Can</dt><dd><i></i><i></i><i></i></dd></div>
+    </dl>
   </section>
   <section class="yolculuk" data-parallax>
     <canvas class="dotgrid" data-dotgrid aria-hidden="true"></canvas>
@@ -68,7 +71,7 @@ pub.get('/', (req, res) => {
       <li class="yol-adim yol-son"><span class="yol-lottie" data-lottie="/static/fx/seviye-tamam.json" aria-hidden="true"></span><b>Sonuçları gör</b><p>Kazananlar açıklanır. Katılım belgeni herkes QR ile doğrulayabilir.</p></li>
     </ol>
   </section>
-  <section>
+  <section id="etkinlikler">
     <h2 class="section-h" data-reveal>Güncel etkinlikler</h2>
     ${events.length ? html`<div class="carts">${events.map((e) => html`
       <a class="cart" href="/e/${e.slug}" style="--brand:${e.primary_color};--accent:${e.accent_color}">
@@ -364,11 +367,11 @@ pub.get('/oyunlar', (req, res) => {
       <label class="sr" for="g-tur">Tür</label><select id="g-tur" name="tur"><option value="">Bütün türler</option>${genres.map((x) => html`<option ${x.genre === genre ? raw('selected') : ''}>${x.genre}</option>`)}</select>
       <button class="btn btn-sm">Süz</button></form>
     ${games.length ? html`<div class="gallery">${games.map((g) => html`<a class="game-tile" href="/oyun/${g.id}" style="--team:${g.color}">
-      <span class="tile-screen" aria-hidden="true"><span class="tile-glyph">${String(g.title).trim().charAt(0)}</span>${g.playable ? html`<span class="tile-play">Oyna</span>` : ''}</span>
+      <span class="tile-screen" aria-hidden="true">${pikselKapak(String(g.title))}${g.playable ? html`<span class="tile-play">Oyna</span>` : ''}</span>
       <b style="view-transition-name:game-${g.id}">${g.title}</b>
-      <span>${g.team}</span>
-      <small>${g.ev_name}${g.genre ? `, ${g.genre}` : ''}</small>
-      <span class="tile-stats">${g.best ? html`<span>Rekor ${Number(g.best).toLocaleString('tr-TR')}</span>` : ''}${g.votes ? html`<span>${g.votes} oy</span>` : ''}</span>
+      <span class="tile-team">${g.team}</span>
+      <small>${g.ev_name}</small>
+      <span class="tile-stats">${g.genre ? html`<span>${g.genre}</span>` : ''}${g.engine ? html`<span>${g.engine}</span>` : ''}<span class="tile-rekor">${g.best ? html`Rekor ${Number(g.best).toLocaleString('tr-TR')}` : 'Rekor yok'}</span>${g.votes ? html`<span>${g.votes} oy</span>` : ''}</span>
     </a>`)}</div>` : empty('Aramana uyan oyun yok.')}`, { description: 'JAMHANE oyun galerisi: kamplarda ve game jamlerde yapılan oyunları tarayıcıda oyna, yıla ve türe göre süz.' });
 });
 
@@ -399,6 +402,7 @@ pub.get('/arsiv/:slug', (req, res) => {
   const awards = q.all('SELECT a.*, g.title FROM awards a LEFT JOIN games g ON g.id = a.game_id WHERE a.event_id = ? ORDER BY a.rank', ev.id);
   // Kişisel veriler (öğrenci no, e-posta, puanlar vb.) arşivde yayımlanmaz: yalnızca ad ve takım.
   const teams = q.all(`SELECT t.id, t.name, t.color, group_concat(u.name, ', ') members FROM teams t JOIN team_members tm ON tm.team_id = t.id JOIN users u ON u.id = tm.user_id WHERE t.event_id = ? GROUP BY t.id`, ev.id);
+  const renk = new Map(teams.map((t) => [t.name as string, t.color as string]));
   const staff = q.all(`SELECT u.name, r.role FROM event_roles r JOIN users u ON u.id = r.user_id WHERE r.event_id = ? AND r.role != 'participant' ORDER BY r.role`, ev.id);
   const trainings = q.all('SELECT title, starts_at FROM trainings WHERE event_id = ? ORDER BY starts_at', ev.id);
   const sponsors = q.all('SELECT name, tier FROM sponsors WHERE event_id = ?', ev.id);
@@ -412,7 +416,11 @@ pub.get('/arsiv/:slug', (req, res) => {
       <div><b>${st.apps}</b><span>başvuru</span></div><div><b>${st.part}</b><span>katılımcı</span></div>
       <div><b>${teams.length}</b><span>takım</span></div><div><b>${Math.round(st.mins / 60)}</b><span>saat eğitim</span></div><div><b>${st.votes}</b><span>halk oyu</span></div></div>
     <div class="cols"><section class="panel"><h2>Sonuçlar</h2>
-      ${res_.length ? html`<ol class="ranklist">${res_.map((r) => html`<li><span class="pix">${r.rank}</span><a href="/oyun/${r.game_id}" style="view-transition-name:game-${r.game_id}">${r.title}</a><small>${r.team}</small><b>${r.score}</b></li>`)}</ol>` : empty('Sonuç kaydı yok.')}
+      ${res_.length ? html`<ol class="podium" aria-label="İlk üç">${res_.slice(0, 3).map((r) => html`<li class="p${r.rank}" style="--team:${renk.get(r.team) ?? 'var(--brand)'}">
+          <span class="podium-kapak" aria-hidden="true">${pikselKapak(String(r.title))}</span>
+          <a href="/oyun/${r.game_id}" style="view-transition-name:game-${r.game_id}">${r.title}</a><small>${r.team}</small>
+          <span class="basamak"><span class="pix">${r.rank}</span><b>${r.score}</b></span></li>`)}</ol>
+        ${res_.length > 3 ? html`<ol class="ranklist" start="4">${res_.slice(3).map((r) => html`<li><span class="pix">${r.rank}</span><a href="/oyun/${r.game_id}" style="view-transition-name:game-${r.game_id}">${r.title}</a><small>${r.team}</small><b>${r.score}</b></li>`)}</ol>` : ''}` : empty('Sonuç kaydı yok.')}
       ${awards.length ? html`<h3>Ödüller</h3><ul class="awards">${awards.map((a) => html`<li><b>${a.name}</b> ${a.title ?? '—'}</li>`)}</ul>` : ''}
     </section>
     <aside class="stack"><section class="panel"><h2>Takımlar</h2><ul class="members">${teams.map((t) => html`<li style="--team:${t.color}"><b>${t.name}</b><small>${t.members}</small></li>`)}</ul></section>

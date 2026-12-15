@@ -293,6 +293,7 @@ member.post('/yaratici/:eventId', (req, res) => {
 });
 
 /* ---------- Takım çalışma alanı + oyun teslimi ---------- */
+const KOLON = ['todo', 'doing', 'done'] as const;
 function teamCtx(req: any, teamId: number) {
   const t = q.get('SELECT t.*, e.name ev, e.slug, e.jam_start, e.jam_end, e.theme_reveal_at, e.jam_theme, e.id eid, e.phase FROM teams t JOIN events e ON e.id = t.event_id WHERE t.id = ?', teamId);
   if (!t) throw notFound();
@@ -322,10 +323,13 @@ member.get('/takim/:id', (req, res) => {
   ${staff && !me ? html`<p class="preview-bar">Personel görünümü: salt okunur.</p>` : ''}
   <div class="cols">
     <section class="panel"><h2>Görev panosu</h2>
-      <div class="kanban">${(['todo', 'doing', 'done'] as const).map((s) => html`<div class="kcol"><h3>${tr(s)} <small>${col(s).length}</small></h3>
-        ${col(s).map((x) => html`<div class="kcard"><b>${x.title}</b><small>${x.who ?? 'atanmadı'}</small>
-          ${me ? html`<form method="post" action="/takim/${t.id}/gorev/${x.id}" class="kmove">${csrfField(req.csrf)}${(['todo', 'doing', 'done'] as const).filter((z) => z !== s).map((z) => html`<button class="linkbtn" name="status" value="${z}">${tr(z)}</button>`)}</form>` : ''}</div>`)}</div>`)}
+      <div class="kanban" ${me ? raw('data-kanban') : ''}>${KOLON.map((s, i) => html`<div class="kcol" data-status="${s}"><h3>${tr(s)} <small>${col(s).length}</small></h3>
+        ${col(s).map((x) => html`<div class="kcard" ${me ? raw('draggable="true"') : ''}><b>${x.title}</b><small>${x.who ?? 'atanmadı'}</small>
+          ${me ? html`<form method="post" action="/takim/${t.id}/gorev/${x.id}" class="kmove">${csrfField(req.csrf)}
+            ${i > 0 ? html`<button class="kbtn" name="status" value="${KOLON[i - 1]}" aria-label="${x.title}: ${tr(KOLON[i - 1])} sütununa taşı"><span aria-hidden="true">←</span> ${tr(KOLON[i - 1])}</button>` : ''}
+            ${i < KOLON.length - 1 ? html`<button class="kbtn kbtn-ileri" name="status" value="${KOLON[i + 1]}" aria-label="${x.title}: ${tr(KOLON[i + 1])} sütununa taşı">${tr(KOLON[i + 1])} <span aria-hidden="true">→</span></button>` : ''}</form>` : ''}</div>`)}</div>`)}
       </div>
+      ${me ? html`<p class="muted small kipucu">Kartları sütunlar arasında sürükleyebilir ya da oklarla taşıyabilirsin.</p>` : ''}
       ${me ? html`<form method="post" action="/takim/${t.id}/gorev" class="row gap">${csrfField(req.csrf)}<input name="title" aria-label="Görev" placeholder="Yeni görev" required maxlength="120">
         <select name="assignee" aria-label="Atanan"><option value="">Atanmadı</option>${members.map((m) => html`<option value="${m.id}">${m.name}</option>`)}</select><button class="btn btn-sm">Ekle</button></form>` : ''}
     </section>
