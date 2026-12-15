@@ -35,7 +35,8 @@ Tasarım konsepti **"level tasarım defteri"**: zemin milimetrik kâğıt, etkin
 ### Öne çıkanlar
 - **Bölüm haritası:** başvurudan arşive altı aşama, etkinliğin o anki konumu ve sonraki teslim tarihine geri sayım.
 - **Arcade kabini:** teslim edilen HTML5 oyunlar ayrı origin'deki sandbox iframe'de, jeton ekranı, duraklatma, CRT efekti, sinema modu, tam ekran ve skor köprüsüyle (`postMessage`) oynanıyor.
-- **Oyun galerisi ve skor tablosu:** bütün etkinliklerin oyunları tek sayfada, yıla ve türe göre süzülebiliyor. Giriş yapan oyuncunun kabindeki skoru oyun bitince tabloya yazılıyor (yalnızca eğlence amaçlı; jüri puanına karışmıyor).
+- **Oyun galerisi ve skor tablosu:** bütün etkinliklerin oyunları tek sayfada, yıla ve türe göre süzülebiliyor. Kapağı olmayan her oyuna adından türetilen, hep aynı çıkan piksel bir kapak çiziliyor; arşivde ilk üç oyun podyumda gösteriliyor. Giriş yapan oyuncunun kabindeki skoru oyun bitince tabloya yazılıyor (yalnızca eğlence amaçlı; jüri puanına karışmıyor).
+- **Takım görev panosu:** kartlar sütunlar arasında sürüklenebiliyor; JS olmadan da okla taşıma butonları çalışıyor.
 - **Salon ekranı:** organizatör için projeksiyonda açılacak canlı sayfa: dev geri sayım, tema, takımların teslim durumu ve son devloglar.
 - **Hareketli ana sayfa:**
   - **Three.js:** imleç ve kaydırmayla dönen voksel oyun kartuşu.

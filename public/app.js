@@ -94,7 +94,7 @@
   const fine = matchMedia('(pointer: fine)');
 
   // Sayılar görününce sıfırdan sayarak yükselir (HUD kutuları)
-  const nums = $$('.hero-hud b, .hud-row b').filter((b) => /^\d{1,6}$/.test(b.textContent.trim()));
+  const nums = $$('.hud-serit b, .hud-row b').filter((b) => /^\d{1,6}$/.test(b.textContent.trim()));
   if (nums.length && !still.matches && 'IntersectionObserver' in window) {
     const run = (b) => {
       const to = Number(b.textContent.trim()), t0 = performance.now(), dur = 900 + Math.min(to, 400);
@@ -140,10 +140,45 @@
   });
 })();
 
+/* ---------- Takım görev panosu: kartı sürükleyip başka sütuna bırak ----------
+   Sürükle-bırak yalnızca bir kısayol: aynı form okla taşıma butonlarıyla JS olmadan da çalışır. */
+(() => {
+  const board = document.querySelector('[data-kanban]');
+  if (!board) return;
+  let kart = null;
+  board.addEventListener('dragstart', (e) => {
+    kart = e.target.closest?.('.kcard[draggable="true"]');
+    if (!kart) return;
+    kart.classList.add('surukleniyor');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', kart.querySelector('b')?.textContent ?? '');
+  });
+  board.addEventListener('dragend', () => { kart?.classList.remove('surukleniyor'); board.querySelectorAll('.hedef').forEach((c) => c.classList.remove('hedef')); kart = null; });
+  board.addEventListener('dragover', (e) => {
+    const col = e.target.closest?.('.kcol');
+    if (!kart || !col || col.contains(kart)) return;
+    e.preventDefault();
+    board.querySelectorAll('.hedef').forEach((c) => c !== col && c.classList.remove('hedef'));
+    col.classList.add('hedef');
+  });
+  board.addEventListener('dragleave', (e) => { const col = e.target.closest?.('.kcol'); if (col && !col.contains(e.relatedTarget)) col.classList.remove('hedef'); });
+  board.addEventListener('drop', (e) => {
+    const col = e.target.closest?.('.kcol');
+    const form = kart?.querySelector('form');
+    if (!col || !form || col.contains(kart)) return;
+    e.preventDefault();
+    col.append(kart);
+    const i = document.createElement('input');
+    i.type = 'hidden'; i.name = 'status'; i.value = col.dataset.status;
+    form.append(i);
+    form.submit();
+  });
+})();
+
 /* ---------- Dar ekranda panel sekmeleri: etkin sekmeyi görünür yap ---------- */
 (() => {
   const cur = document.querySelector('.org-side nav a[aria-current="page"]');
-  const row = cur?.closest('ul');
+  const row = cur?.closest('.org-nav');
   if (!row || row.scrollWidth <= row.clientWidth) return;
   row.scrollLeft = cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2;
 })();

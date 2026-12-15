@@ -70,10 +70,10 @@ test.describe('Mobil', () => {
     await page.goto('/');
     const dugme = page.getByRole('button', { name: 'Menü' });
     await expect(dugme).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.getByRole('link', { name: 'Oyunlar' })).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Oyunlar', exact: true })).toBeHidden();
     await dugme.click();
     await expect(dugme).toHaveAttribute('aria-expanded', 'true');
-    await page.getByRole('link', { name: 'Oyunlar' }).click();
+    await page.getByRole('link', { name: 'Oyunlar', exact: true }).click();
     await expect(page).toHaveURL(/\/oyunlar$/);
   });
 
