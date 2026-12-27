@@ -1,0 +1,12 @@
+# HTTPS'i sunucuya kurulu ortak bir Caddy sonlandırıyorsa (aynı sunucuda başka siteler de varsa) kullanılır.
+# Uygulama yalnızca sunucunun içinden erişilir; projenin kendi Caddy'si başlamaz. .env'e yazın:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.ortak-caddy.yml
+# Ortak Caddy'ye eklenecek bloklar: deploy/ortak-Caddyfile
+services:
+  app:
+    # 127.0.0.1 şart: ziyaretçi IP'si ve https bilgisi öndeki Caddy'nin başlıklarından okunur.
+    ports:
+      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:4001:4001"
+  caddy:
+    profiles: [kendi-caddy]

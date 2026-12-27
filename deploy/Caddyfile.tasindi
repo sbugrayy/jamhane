@@ -1,0 +1,18 @@
+# Eski sunucudaki adresler yeni adrese yönlenir (docker-compose.tasindi.yml).
+(sertifika) {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+}
+
+{$APP_DOMAIN} {
+	import sertifika
+	redir https://jam.bugrayildirim.tr{uri} 302
+}
+
+{$GAMES_DOMAIN} {
+	import sertifika
+	redir https://oyun.bugrayildirim.tr{uri} 302
+}
