@@ -2,7 +2,7 @@
 
 Balıkesir Üniversitesi Oyun Geliştirme Kampı ve Game Jam yönetim platformu. Başvurudan arşive kadar bütün süreç tek uygulamada: başvuru, seçim, kabul, eğitim kampı, yoklama, eğitmen hakedişi, yaratıcı girdiler, takım oluşturma, jam, teslim, jüri, halk oylaması, sertifika, bütçe ve arşiv.
 
-**Canlı demo:** https://157-173-119-163.sslip.io (demo hesapları aşağıda, veriler sentetik)
+**Canlı demo:** https://jam.bugrayildirim.tr (demo hesapları aşağıda, veriler sentetik)
 
 ![JAMHANE ana sayfası: piksel parallax, 3B oyun kartuşu ve platform istatistikleri](docs/img/ana-sayfa.png)
 
@@ -90,7 +90,9 @@ Sunumda hangi hesapla neye tıklanacağını adım adım anlatan rehber: [docs/D
 
 ## Sunucuya dağıtım (Docker)
 
-Canlı demo bir VPS'te Docker Compose ile çalışıyor: `app` konteyneri iki origin'i (4000 ve 4001) sunuyor, önündeki **Caddy** HTTPS'i sonlandırıyor ve Let's Encrypt sertifikasını kendisi alıp yeniliyor. Alan adı gerekmiyor; [sslip.io](https://sslip.io) IP adresini alan adına çeviriyor (`157-173-119-163.sslip.io` ve oyunlar için `oyun.157-173-119-163.sslip.io`).
+Canlı demo Oracle Cloud'daki (ARM) bir sunucuda Docker Compose ile çalışıyor: `app` konteyneri iki origin'i (4000 ve 4001) sunuyor. O sunucuda başka siteler de olduğu için HTTPS'i sunucuya kurulu ortak bir **Caddy** sonlandırıyor (`docker-compose.ortak-caddy.yml` ve `deploy/ortak-Caddyfile`): `jam.bugrayildirim.tr` ve oyunlar için `oyun.bugrayildirim.tr`.
+
+80/443 başka bir site tarafından kullanılmıyorsa projenin kendi Caddy'si yeterli: Let's Encrypt sertifikasını kendisi alıp yeniliyor. Alan adı da gerekmiyor; [sslip.io](https://sslip.io) IP adresini alan adına çeviriyor (ör. `157-173-119-163.sslip.io` ve oyunlar için `oyun.157-173-119-163.sslip.io`).
 
 Sunucuda Docker ve depoya okuma erişimi (ör. deploy key) yeterli:
 
@@ -103,6 +105,8 @@ cd ~/jamhane && ./deploy/deploy.sh
 
 - **Veri:** veritabanı ve yüklenen dosyalar `jamhane-data` ve `jamhane-storage` Docker volume'lerinde; konteyner yenilense de kalıcı. Demo verisi yalnızca veritabanı yokken (`DEMO_SEED=1`) yükleniyor.
 - **80 portu doluysa** (ör. sunucuda nginx varsa): sertifika 443 üzerinden (TLS-ALPN-01) alındığı için sorun olmuyor. `deploy.sh` bunu algılayıp Caddy'nin HTTP girişini `127.0.0.1:8088`'e bağlıyor. `http://` isteklerini HTTPS'e yönlendirmek için `deploy/nginx-jamhane.conf` nginx'e eklenebilir.
+- **Ortak Caddy ile:** `.env`'e `COMPOSE_FILE=docker-compose.yml:docker-compose.ortak-caddy.yml` ekleyin, `deploy/ortak-Caddyfile`'daki blokları sunucunun Caddy'sine kopyalayın. Uygulama yalnızca `127.0.0.1`'i dinler.
+- **Taşındıktan sonra:** eski sunucuda `docker compose stop app && docker compose -f docker-compose.tasindi.yml up -d`, eski adresleri yenisine yönlendirir.
 - **Durum ve loglar:** `docker compose ps`, `docker compose logs -f app caddy`. Sağlık kontrolü `/saglik` uç noktasından yapılıyor.
 
 ## Mimari

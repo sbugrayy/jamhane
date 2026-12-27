@@ -1,0 +1,23 @@
+# Taşındıktan sonra ESKİ sunucuda: uygulama çalışmaz, eski adresler yenisine yönlenir (sertifika birimi aynı kalır).
+#   docker compose stop app
+#   docker compose -f docker-compose.tasindi.yml up -d
+name: jamhane
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      GAMES_DOMAIN: ${GAMES_DOMAIN}
+    ports:
+      - "${HTTP_BIND:-80}:80"
+      - "${HTTPS_BIND:-443}:443"
+      - "${HTTPS_BIND:-443}:443/udp"
+    volumes:
+      - ./deploy/Caddyfile.tasindi:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:
