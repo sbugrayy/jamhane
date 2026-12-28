@@ -2,7 +2,7 @@
 
 Sunumda platformu baştan sona göstermek için adım adım akış. Yaklaşık 12 dakika sürer. Bütün adımlar canlı demoda (https://jam.bugrayildirim.tr) veya yerelde `npm run seed && npm start` sonrasında çalışır.
 
-Yerelde bütün demo hesaplarının parolası `Jamhane2026!`. Canlı demonun parolası farklıdır ve burada paylaşılmaz.
+Yerelde bütün demo hesaplarının parolası `Jamhane2026!`. Canlı demonun parolası farklıdır; sunucudaki `.env` dosyasında (`DEMO_PAROLA`) durur ve burada paylaşılmaz.
 
 | Hesap | Bu senaryodaki rolü |
 |---|---|
@@ -20,7 +20,7 @@ Demo verisindeki tarihler, verinin yüklendiği ana göre hesaplanıyor (Game Ja
 cd ~/jamhane && docker compose exec app node --import tsx src/db/seed.ts && docker compose restart app
 ```
 
-**Dikkat:** bu komut demo parolasını da yukarıdaki yerel parolaya döndürür. Herkese açık bir sunucuda çalıştırdıysan hemen ardından hesapların parolasını değiştir.
+Komut, hesapların parolasını `.env`'deki `DEMO_PAROLA` değerine ayarlar. Değer boşsa canlıda rastgele bir parola üretir ve komutun çıktısına bir kez yazar.
 
 İki tarayıcı penceresi (biri gizli pencere) açık tutmak, rol değiştirirken çıkış yapma ihtiyacını azaltır. QR yoklama adımı için telefonda `p5` ile giriş yapılmış olmalı.
 

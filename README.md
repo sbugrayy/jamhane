@@ -61,7 +61,7 @@ npm run ekran    # README görsellerini (docs/img) demo verisiyle yeniden çeker
 npm run typecheck
 ```
 
-Yerelde `npm run seed` ile oluşan demo hesaplarının hepsinin parolası `Jamhane2026!`. Canlı demonun parolası farklıdır ve burada paylaşılmaz.
+Yerelde `npm run seed` ile oluşan demo hesaplarının hepsinin parolası `Jamhane2026!`. Canlı demonun parolası farklıdır; sunucudaki `.env` dosyasında (`DEMO_PAROLA`) durur ve burada paylaşılmaz.
 
 | Hesap | Rol |
 |---|---|
