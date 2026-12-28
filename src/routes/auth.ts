@@ -22,17 +22,6 @@ auth.get('/giris', (req, res) => {
       <button class="btn">Giriş yap</button>
     </form>
     <p><a href="/sifre-sifirla">Parolamı unuttum</a></p>
-    <details class="demo"><summary>Demo hesapları</summary>
-      <p class="muted">Tüm demo hesaplarının parolası: <code>Jamhane2026!</code></p>
-      <ul class="demo-list">
-        <li><code>admin@jamhane.test</code> sistem yöneticisi</li>
-        <li><code>organizator@jamhane.test</code> organizatör</li>
-        <li><code>egitmen@jamhane.test</code> eğitmen</li>
-        <li><code>yardimci@jamhane.test</code> yardımcı eğitmen</li>
-        <li><code>juri@jamhane.test</code> jüri</li>
-        <li><code>p5@ogr.balikesir.edu.tr</code> katılımcı (2026 jam takımında)</li>
-        <li><code>p11@ogr.balikesir.edu.tr</code> başvuru sahibi (2027)</li>
-      </ul></details>
   </section>`);
 });
 

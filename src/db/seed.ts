@@ -6,7 +6,7 @@ import { rmSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
-import { config } from '../config.js';
+import { config, isProd } from '../config.js';
 
 for (const suffix of ['', '-wal', '-shm']) if (existsSync(config.dbPath + suffix)) rmSync(config.dbPath + suffix);
 const { db, migrate, q, tx } = await import('./index.js');
@@ -16,7 +16,9 @@ const { planTeams } = await import('../services/teams.js');
 const { certCode } = await import('../services/jam.js');
 migrate();
 
-const PW = await hashPassword('Jamhane2026!');
+// Canlıda bilinen bir parola kullanılmaz: DEMO_PAROLA verilmemişse rastgele üretilir ve sonda bir kez yazılır.
+const demoParola = process.env.DEMO_PAROLA || (isProd ? randomBytes(12).toString('base64url') + '7a' : 'Jamhane2026!');
+const PW = await hashPassword(demoParola);
 const H = 3600_000, D = 24 * H;
 const at = (ms: number) => new Date(Date.now() + ms).toISOString();
 
@@ -258,5 +260,5 @@ tx(() => {
   void admin;
 });
 
-console.log('Demo verisi yüklendi. Tüm demo hesaplarının parolası: Jamhane2026!');
+console.log(process.env.DEMO_PAROLA ? 'Demo verisi yüklendi. Demo hesaplarının parolası: DEMO_PAROLA değeri.' : `Demo verisi yüklendi. Demo hesaplarının parolası: ${demoParola}`);
 db.close();

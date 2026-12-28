@@ -15,6 +15,7 @@ services:
       MAIL_MODE: ${MAIL_MODE:-console}
       ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-ogr.balikesir.edu.tr}
       DEMO_SEED: ${DEMO_SEED:-1}
+      DEMO_PAROLA: ${DEMO_PAROLA:-}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
     volumes:
       - jamhane-data:/app/data
