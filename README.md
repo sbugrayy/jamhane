@@ -2,7 +2,7 @@
 
 Balıkesir Üniversitesi Oyun Geliştirme Kampı ve Game Jam yönetim platformu. Başvurudan arşive kadar bütün süreç tek uygulamada: başvuru, seçim, kabul, eğitim kampı, yoklama, eğitmen hakedişi, yaratıcı girdiler, takım oluşturma, jam, teslim, jüri, halk oylaması, sertifika, bütçe ve arşiv.
 
-**Canlı demo:** https://jam.bugrayildirim.tr (demo hesapları aşağıda, veriler sentetik)
+**Canlı demo:** https://jam.bugrayildirim.tr (veriler sentetik)
 
 ![JAMHANE ana sayfası: piksel parallax, 3B oyun kartuşu ve platform istatistikleri](docs/img/ana-sayfa.png)
 
@@ -61,7 +61,7 @@ npm run ekran    # README görsellerini (docs/img) demo verisiyle yeniden çeker
 npm run typecheck
 ```
 
-Demo hesaplarının hepsinin parolası `Jamhane2026!` (yalnızca sentetik seed verisi için).
+Yerelde `npm run seed` ile oluşan demo hesaplarının hepsinin parolası `Jamhane2026!`. Canlı demonun parolası farklıdır ve burada paylaşılmaz.
 
 | Hesap | Rol |
 |---|---|
@@ -97,7 +97,7 @@ Canlı demo Oracle Cloud'daki (ARM) bir sunucuda Docker Compose ile çalışıyo
 Sunucuda Docker ve depoya okuma erişimi (ör. deploy key) yeterli:
 
 ```bash
-git clone git@github.com:sbugrayy/Game_Jam_Donem_Projesi.git ~/jamhane
+git clone git@github.com:sbugrayy/jamhane.git ~/jamhane
 cd ~/jamhane && ./deploy/deploy.sh
 ```
 

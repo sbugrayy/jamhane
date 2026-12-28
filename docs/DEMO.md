@@ -2,7 +2,7 @@
 
 Sunumda platformu baştan sona göstermek için adım adım akış. Yaklaşık 12 dakika sürer. Bütün adımlar canlı demoda (https://jam.bugrayildirim.tr) veya yerelde `npm run seed && npm start` sonrasında çalışır.
 
-Bütün demo hesaplarının parolası: `Jamhane2026!`
+Yerelde bütün demo hesaplarının parolası `Jamhane2026!`. Canlı demonun parolası farklıdır ve burada paylaşılmaz.
 
 | Hesap | Bu senaryodaki rolü |
 |---|---|
